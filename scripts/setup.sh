@@ -12,6 +12,10 @@ mkdir -p layers
 if [ ! -d layers/poky ]; then
     git clone -b kirkstone https://git.yoctoproject.org/poky layers/poky
 fi
+# Rust 1.92 for Kirkstone, to build the game from source
+if [ ! -d layers/meta-lts-mixins ]; then
+    git clone -b kirkstone/rust https://git.yoctoproject.org/meta-lts-mixins layers/meta-lts-mixins
+fi
 
 FIRST_TIME=0
 [ -f "$BUILD_DIR/conf/local.conf" ] || FIRST_TIME=1
@@ -22,7 +26,7 @@ source layers/poky/oe-init-build-env "$BUILD_DIR" > /dev/null
 if [ "$FIRST_TIME" = 1 ]; then
     cat "$TOP/conf-templates/local.conf.append" >> conf/local.conf
     sed -i "s/^MACHINE ?= \"qemuarm64\"$/MACHINE ?= \"$MACHINE\"/" conf/local.conf
-    bitbake-layers add-layer "$TOP/meta-bowlingbox"
+    bitbake-layers add-layer "$TOP/layers/meta-lts-mixins" "$TOP/meta-bowlingbox"
 fi
 
 echo

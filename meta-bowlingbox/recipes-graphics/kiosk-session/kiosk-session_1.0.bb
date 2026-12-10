@@ -16,6 +16,8 @@ SYSTEMD_AUTO_ENABLE = "enable"
 
 # The program the kiosk launches (set in local.conf to switch apps)
 KIOSK_APP ?= "/usr/bin/bowlingbox"
+# Its command-line arguments, split on spaces by kiosk-start
+KIOSK_ARGS ?= "--kiosk"
 
 # Extra environment for the app, one VAR=value per word
 KIOSK_ENV ?= ""
@@ -28,6 +30,7 @@ do_install() {
 
     install -d ${D}${sysconfdir}/default
     echo "KIOSK_APP=${KIOSK_APP}" > ${D}${sysconfdir}/default/kiosk
+    echo "KIOSK_ARGS=\"${KIOSK_ARGS}\"" >> ${D}${sysconfdir}/default/kiosk
     for kv in ${KIOSK_ENV}; do
         echo "$kv" >> ${D}${sysconfdir}/default/kiosk
     done

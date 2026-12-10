@@ -1,5 +1,5 @@
 
-# ---- bowlingbox-os settings (appended by setup.sh) ----
+# ---- BowlingBox Yocto settings (appended by setup.sh) ----
 
 MACHINE ?= "qemuarm64"
 
@@ -16,11 +16,13 @@ DISTRO_FEATURES:remove = "wayland vulkan ptest pulseaudio bluetooth nfc 3g pcmci
 # Step 1: prove the boot -> X -> autostart chain with a demo app.
 KIOSK_PACKAGES = "mesa-demos"
 KIOSK_APP = "/usr/bin/glxgears"
+KIOSK_ARGS = ""
 
-# Step 2: once files/bowlingbox exists, comment the two lines above
+# Step 2: to run the game (built from source), comment the three lines above
 # and uncomment these (these are also the defaults):
 #KIOSK_PACKAGES = "bowlingbox"
 #KIOSK_APP = "/usr/bin/bowlingbox"
+#KIOSK_ARGS = "--kiosk"
 
 # While developing: root login with no password on the serial console.
 # Remove before making a final image.

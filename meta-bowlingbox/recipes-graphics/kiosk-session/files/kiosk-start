@@ -10,4 +10,6 @@ fi
 
 APP="${KIOSK_APP:-/usr/bin/bowlingbox}"
 
-exec xinit "$APP" -- :0 vt1 -nocursor -nolisten tcp
+# KIOSK_ARGS is split on purpose: each word becomes one argument
+# shellcheck disable=SC2086
+exec xinit "$APP" $KIOSK_ARGS -- :0 vt1 -nocursor -nolisten tcp
