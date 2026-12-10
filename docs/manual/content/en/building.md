@@ -53,6 +53,9 @@ limits (4 BitBake threads, `-j 4`, `rm_work`, except for the app's packages) on 
 docker run --rm -v "$PWD":"$PWD" crops/poky:ubuntu-22.04 --workdir="$PWD" bash scripts/build-nano.sh
 ```
 
+This builds BowlingBox. For another app, on a `build/nano` not set up yet, add
+`-e KIOSK_APP_LAYER=meta-<name>` after `docker run`.
+
 Both builds share `build/downloads` and `build/sstate-cache`, so the second one reuses Rust and
 LLVM.
 

@@ -46,9 +46,10 @@ scripts/new-app.sh <name> <git URL> [<branch>] [--force] [--out <dir>]
 ```
 
 - `<name>` names the layer (`meta-<name>`), the recipe, the package, the SD card image and the
-  USB network adapter. Lower case letters, digits and dashes.
+  USB network adapter (its product string). Lower case letters, digits and dashes.
 - `<branch>` is the branch to build. Without it, the repo's default branch.
-- `--out` puts the layer somewhere else than the project root.
+- `--out` puts the layer somewhere else than the project root. `KIOSK_APP_LAYER` must then be
+  the path to the layer, absolute or relative to the project root, not just `meta-<name>`.
 
 The script clones the app into `build/apps/<name>`, reads its `Cargo.toml` and `Cargo.lock`,
 and checks the contract. If the app meets it, the script writes:

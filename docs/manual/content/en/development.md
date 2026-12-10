@@ -25,7 +25,8 @@ cable carries data only.
 list shows it.
 
 There is no password. On the PC, `sudo dmesg -w` while plugging the cable shows whether the
-adapter appears: `cdc_ncm`, and `Product: bowlingbox`, the app's `KIOSK_NAME` in lower case.
+adapter appears: `cdc_ncm`, and `Product: bowlingbox`. The product is the app's `KIOSK_NAME` as
+written in its `app.conf`; generated apps have lower-case names.
 
 ![USB adapter link between the PC and the Nano](../../../images/diagrams/manual-development-network.svg)
 <sub>[source](../../../diagrams/manual-development-network.mmd)</sub>

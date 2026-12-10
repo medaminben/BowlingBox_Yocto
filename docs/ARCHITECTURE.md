@@ -44,9 +44,9 @@ Helper scripts in `scripts/`, run inside the container:
 | `build-nano.sh` | Nano image build in `build/nano`; adds the PC limits on first run |
 | `build-game.sh` | Builds only the app's packages (`KIOSK_PACKAGES`) for the Nano |
 | `make-sdcard-image.sh` | Writes `build/nano/flash/<KIOSK_NAME>-nano-sdcard.img` from the unpacked `tegraflash` archive |
-| `check-config.sh` | Prints the final `DISTRO_FEATURES`, kiosk environment and runtime dependencies of both builds |
-| `check-phase2.sh` | QEMU build: prints the kiosk lines, checks the layers, the game recipe's variables, the dependency graph, and fetches and unpacks the game |
-| `check-postfuncs.sh` | Shows that the game recipe's buildkit `[patch]` fix runs after `do_configure` |
+| `check-config.sh` | BowlingBox only: prints the final `DISTRO_FEATURES`, kiosk environment and the game's runtime dependencies of both builds |
+| `check-phase2.sh` | BowlingBox only, QEMU build: prints the kiosk lines, checks the layers, the game recipe's variables, the dependency graph, and fetches and unpacks the game |
+| `check-postfuncs.sh` | BowlingBox only: shows that the game recipe's buildkit `[patch]` fix runs after `do_configure` |
 
 ## Layers
 
@@ -166,5 +166,6 @@ panicking.
 
 `usb-gadget-net` builds the gadget in `/sys/kernel/config/usb_gadget/kiosk` and binds it to
 the first USB device controller. Its product string, which the PC shows, is `KIOSK_NAME` from
-`/etc/default/kiosk`: `bowlingbox` for the game. Ethernet gets an address by DHCP through poky's
+`/etc/default/kiosk` as written, with no change of case: `bowlingbox` for the game. Generated
+apps have lower-case names. Ethernet gets an address by DHCP through poky's
 `80-wired.network`.
