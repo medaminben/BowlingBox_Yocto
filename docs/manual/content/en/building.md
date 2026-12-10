@@ -86,7 +86,8 @@ any hand edits in the layer ([Limits](add-an-app.md#limits)).
 ## Checking the result {#check}
 
 - `scripts/check-config.sh` prints the final `DISTRO_FEATURES`, kiosk environment and runtime
-  dependencies of both builds.
+  dependencies of both builds. BowlingBox only: it reads the `bowlingbox` recipe, as do
+  `check-phase2.sh` and `check-postfuncs.sh`.
 - `bitbake -e kiosk-session | grep ^KIOSK_` shows the final kiosk variables.
 - The image manifest,
   `build/nano/tmp/deploy/images/jetson-nano-devkit/kiosk-image-jetson-nano-devkit.manifest`,
