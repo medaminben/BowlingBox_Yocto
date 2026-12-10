@@ -60,7 +60,7 @@ check_file() {
       m=${line#*:}
       case $rule in
         mac) [[ ${m,,} =~ $GADGET_MACS ]] && continue ;;
-        email) [[ $m == *@users.noreply.github.com ]] && continue ;;
+        email) [[ $m == *@users.noreply.github.com || $m == noreply@github.com ]] && continue ;;
       esac
       report "$name" "${line%%:*}" "$rule" "$m"
     done < <(grep -InoP "${RULES[$rule]}" "$src" || true)
