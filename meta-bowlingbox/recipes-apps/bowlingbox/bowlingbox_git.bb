@@ -47,7 +47,7 @@ DEPENDS += "alsa-lib"
 # winit and wgpu load these with dlopen(), so BitBake cannot detect them.
 # libasound is linked normally and is found automatically.
 RDEPENDS:${PN} = " \
-    libx11 \
+    libx11 libx11-xcb \
     libxcursor \
     libxrandr \
     libxi \

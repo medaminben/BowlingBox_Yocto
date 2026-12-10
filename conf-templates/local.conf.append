@@ -15,7 +15,10 @@ INIT_MANAGER = "systemd"
 DISTRO_FEATURES:append = " x11 opengl"
 
 # Smaller build: drop features the kiosk does not use (sound goes through ALSA)
-DISTRO_FEATURES:remove = "wayland vulkan ptest pulseaudio bluetooth nfc 3g pcmcia"
+DISTRO_FEATURES:remove = "wayland ptest pulseaudio bluetooth nfc 3g pcmcia"
+# The game uses Vulkan on the Jetson (NVIDIA's EGL fails wgpu's window check);
+# QEMU draws with Mesa's OpenGL and needs no Vulkan
+DISTRO_FEATURES:remove:qemuall = "vulkan"
 
 # --- Which app the kiosk runs ---------------------------------------
 # Step 1: prove the boot -> X -> autostart chain with a demo app.
