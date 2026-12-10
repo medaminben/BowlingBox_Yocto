@@ -20,7 +20,7 @@ do_configure:prepend() {
 # close it; kiosk.service starts after splash-hold.service. psplash-systemd
 # would drive the same bar from systemd's jobs and close it as soon as the
 # boot ends, so it is not enabled.
-SPLASH_HOLD_SECONDS ?= "15"
+SPLASH_HOLD_SECONDS ?= "5"
 SRC_URI += " \
     file://splash-hold \
     file://splash-hold.service \

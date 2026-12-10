@@ -41,6 +41,11 @@ UBOOT_EXTLINUX_KERNEL_ARGS:append:tegra = " quiet"
 # Remove before making a final image.
 EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
 
+# While developing on the Jetson: SSH as root over the micro-USB cable (USB
+# device mode: the board is 192.168.55.1) or over Ethernet (DHCP), and ALSA's
+# aplay/speaker-test for sound checks. Remove before making a final image.
+IMAGE_INSTALL:append:tegra = " usb-gadget-net dropbear alsa-utils"
+
 # QEMU's RAM; the default 256 MB leaves the game about 12 MB
 QB_MEM = "-m 1024"
 

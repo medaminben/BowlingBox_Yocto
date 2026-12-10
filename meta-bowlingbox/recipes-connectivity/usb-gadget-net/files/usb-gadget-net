@@ -1,0 +1,31 @@
+#!/bin/sh
+# Make the micro-USB port a USB network adapter (CDC NCM) for the PC it is
+# plugged into. systemd-networkd gives the board 192.168.55.1 and the PC
+# 192.168.55.100 (70-usb0.network).
+set -e
+G=/sys/kernel/config/usb_gadget/bowlingbox
+[ -e $G/UDC ] && [ -n "$(cat $G/UDC)" ] && exit 0
+mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
+
+mkdir -p $G
+cd $G
+echo 0x1d6b > idVendor  # Linux Foundation
+echo 0x0104 > idProduct # Multifunction Composite Gadget
+mkdir -p strings/0x409
+echo BowlingBox > strings/0x409/product
+mkdir -p configs/c.1/strings/0x409
+echo NCM > configs/c.1/strings/0x409/configuration
+mkdir -p functions/ncm.usb0
+# Fixed addresses, so the PC sees the same adapter after every boot
+echo 02:b0:b0:00:00:01 > functions/ncm.usb0/dev_addr
+echo 02:b0:b0:00:00:02 > functions/ncm.usb0/host_addr
+[ -e configs/c.1/ncm.usb0 ] || ln -s functions/ncm.usb0 configs/c.1/
+
+# The device controller can show up a little after boot
+for i in $(seq 20); do
+    udc=$(ls /sys/class/udc 2>/dev/null | head -n 1)
+    [ -n "$udc" ] && break
+    sleep 0.5
+done
+[ -n "$udc" ] || { echo "no USB device controller" >&2; exit 1; }
+echo "$udc" > UDC
