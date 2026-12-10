@@ -26,6 +26,12 @@ expect ecid.txt 1 hw-id
 expect serial.txt 1 hw-id
 expect serial-console.txt 0
 expect home.txt 1 home-path
+expect home-url.txt 1 home-path
+expect home-pathvar.txt 1 home-path
+expect home-host.txt 1 home-path
+expect home-dash.txt 1 home-path
+expect home-crate.txt 0
+expect serial-dash.txt 1 hw-id
 expect email.txt 1 email
 expect noreply.txt 0
 expect date.txt 1 date

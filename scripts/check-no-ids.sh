@@ -17,8 +17,8 @@ HEX='[0-9A-Fa-f]'
 declare -A RULES=(
   [mac]="\\b($HEX{2}:){5}$HEX{2}\\b"
   [uuid]="\\b$HEX{8}-$HEX{4}-$HEX{4}-$HEX{4}-$HEX{12}\\b"
-  [hw-id]="(?i)\\b(ecid\\W{0,3}(0x)?(?=[0-9a-f]*\\d)[0-9a-f]{6,}|serial[ _]?(number|no)?\\W{0,3}(?=[0-9a-z]*\\d)[0-9a-z]{8,})\\b"
-  [home-path]="(?<![\\w.:/-])/home/[A-Za-z_][A-Za-z0-9._-]*"
+  [hw-id]="(?i)\\b(ecid\\W{0,3}(0x)?(?=[0-9a-f]*\\d)[0-9a-f]{6,}|serial[ _-]?(number|no)?\\W{0,3}(?=[0-9a-z]*\\d)[0-9a-z]{8,})\\b"
+  [home-path]="(?<![\\w.])/home/[A-Za-z_][A-Za-z0-9._-]*"
   [email]="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.(?!(service|socket|target|timer|mount|path|slice|scope)\\b)[A-Za-z]{2,}"
   [date]="\\b(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])\\b"
 )
