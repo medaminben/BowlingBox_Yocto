@@ -7,6 +7,7 @@ SRC_URI = " \
     file://kiosk-start \
 "
 SRC_URI:append:qemuall = " file://20-qemu-noaccel.conf"
+SRC_URI:append:tegra = " file://asound-tegra.conf"
 S = "${WORKDIR}"
 
 inherit systemd features_check
@@ -45,6 +46,10 @@ do_install() {
 
 do_install:append:qemuall() {
     install -Dm0644 ${S}/20-qemu-noaccel.conf ${D}${sysconfdir}/X11/xorg.conf.d/20-qemu-noaccel.conf
+}
+
+do_install:append:tegra() {
+    install -Dm0644 ${S}/asound-tegra.conf ${D}${sysconfdir}/asound.conf
 }
 
 FILES:${PN} += "${systemd_system_unitdir}/kiosk.service"
