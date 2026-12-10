@@ -18,7 +18,9 @@ scripts/run-docker.sh
 ```
 
 The folder is mounted at the same path inside the container. Inside it, `scripts/setup.sh` clones the
-layers into `layers/` on its first run and prepares a build directory.
+layers into `layers/` on its first run and prepares a build directory. Each layer is checked out at
+the commit pinned in `setup.sh`, the one the image was tested with. To move a layer forward, change
+its commit there, delete its folder under `layers/` and run `setup.sh` again.
 
 ## QEMU image {#qemu}
 

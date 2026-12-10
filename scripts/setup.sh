@@ -31,20 +31,30 @@ elif [ -n "${KIOSK_APP_LAYER:-}" ] &&
     return 1
 fi
 
+# The upstream layers, pinned to the commits the image was tested with.
+# A fresh clone checks out the pin; an existing clone is left alone, with a
+# warning when it is on another commit.
+layer() {
+    local dir=layers/$1 url=$2 branch=$3 rev=$4
+    if [ ! -d "$dir" ]; then
+        git clone -b "$branch" "$url" "$dir" &&
+            git -C "$dir" -c advice.detachedHead=false checkout -q "$rev" || return 1
+    elif [ "$(git -C "$dir" rev-parse HEAD)" != "$rev" ]; then
+        echo "warning: $dir is not on the pinned commit $rev" >&2
+    fi
+}
+
 mkdir -p layers
-if [ ! -d layers/poky ]; then
-    git clone -b kirkstone https://git.yoctoproject.org/poky layers/poky
-fi
+layer poky https://git.yoctoproject.org/poky kirkstone \
+    445a6223929b9a7a62b575093659e3d9e1aba982 || return 1
 # Rust 1.92 for Kirkstone, to build the app from source
-if [ ! -d layers/meta-lts-mixins ]; then
-    git clone -b kirkstone/rust https://git.yoctoproject.org/meta-lts-mixins layers/meta-lts-mixins
-fi
+layer meta-lts-mixins https://git.yoctoproject.org/meta-lts-mixins kirkstone/rust \
+    6baa9afeb88a4a9b4a0e82dd7e3e611438999dbb || return 1
 # NVIDIA Jetson support (L4T R32.7.6, the last release for the Nano)
 case "$MACHINE" in
     jetson-*)
-        if [ ! -d layers/meta-tegra ]; then
-            git clone -b kirkstone-l4t-r32.7.x https://github.com/OE4T/meta-tegra layers/meta-tegra
-        fi
+        layer meta-tegra https://github.com/OE4T/meta-tegra kirkstone-l4t-r32.7.x \
+            94e3db3146dc273ec1df463426c0fcaeacc51b5f || return 1
         ;;
 esac
 
