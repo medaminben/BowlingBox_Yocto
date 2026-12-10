@@ -27,11 +27,13 @@ jobs:
       - name: No board IDs, private paths or dates in the new commits
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          # On a pull request HEAD is GitHub's merge commit: check the PR's own head
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            commits=$(git rev-list "$BASE..HEAD")
+            commits=$(git rev-list "$BASE..$HEAD_SHA")
           else
-            commits=$(git rev-parse HEAD)
+            commits=$HEAD_SHA
           fi
           msg=$(mktemp)
           rc=0
