@@ -1,0 +1,4 @@
+#!/bin/bash
+# Blocks a commit that stages a board ID, a private path or a date.
+# Turn on once per clone: git config core.hooksPath scripts/hooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-no-ids.sh"

@@ -61,6 +61,15 @@ bitbake bowlingbox-image
 runqemu qemuarm64 slirp publicvnc     # screen: VNC viewer on localhost:5900
 ```
 
+## Development
+
+After cloning, turn on the pre-commit check that keeps board IDs, private paths and dates out of
+commits:
+
+```
+git config core.hooksPath scripts/hooks
+```
+
 ## Layout
 
 ```
