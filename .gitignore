@@ -1,4 +1,5 @@
 layers/
+build/
 build-*/
 sdk/
 Bowlingbox_R/

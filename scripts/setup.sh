@@ -1,10 +1,12 @@
 #!/bin/bash
-# Run INSIDE the container (see run-docker.sh), from the bowlingbox-os folder:
-#   source ./setup.sh            -> QEMU build directory (build-qemu)
+# Run INSIDE the container (see scripts/run-docker.sh), from the project folder:
+#   source scripts/setup.sh      -> QEMU build directory (build/qemu)
 # Sourcing it leaves you in the build directory, ready for bitbake.
 
-TOP="$(pwd)"
-BUILD_DIR="${BUILD_DIR:-build-qemu}"
+TOP="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$TOP" || return 1
+BUILD_DIR="${BUILD_DIR:-build/qemu}"
+MACHINE="${MACHINE:-qemuarm64}"
 
 mkdir -p layers
 if [ ! -d layers/poky ]; then
@@ -19,10 +21,13 @@ source layers/poky/oe-init-build-env "$BUILD_DIR" > /dev/null
 
 if [ "$FIRST_TIME" = 1 ]; then
     cat "$TOP/conf-templates/local.conf.append" >> conf/local.conf
+    sed -i "s/^MACHINE ?= \"qemuarm64\"$/MACHINE ?= \"$MACHINE\"/" conf/local.conf
     bitbake-layers add-layer "$TOP/meta-bowlingbox"
 fi
 
 echo
 echo "Ready in $(pwd). Next:"
 echo "  bitbake bowlingbox-image"
-echo "  runqemu qemuarm64 slirp publicvnc"
+case "$MACHINE" in
+    qemu*) echo "  runqemu $MACHINE slirp publicvnc" ;;
+esac
