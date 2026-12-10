@@ -114,6 +114,11 @@ def eframe_features(dep: dict) -> list[str]:
     return feats if dep.get("default-features", True) is False else ["default", *feats]
 
 
+def toolchain_channel(repo: Path) -> str | None:
+    path = repo / "rust-toolchain.toml"
+    return load_toml(path).get("toolchain", {}).get("channel") if path.exists() else None
+
+
 def read_product(repo: Path) -> Product:
     root = load_toml(repo / "Cargo.toml")
     ws = root.get("workspace", {})
@@ -130,7 +135,7 @@ def read_product(repo: Path) -> Product:
     return Product(
         main_app=main_app,
         apt_deps=list(bk.get("system-deps", {}).get("apt", [])),
-        rust_version=package_field(app, ws_package, "rust-version"),
+        rust_version=package_field(app, ws_package, "rust-version") or toolchain_channel(repo),
         buildkit_tag=buildkit.get("tag"),
         eframe=lock_versions(lock, "eframe"),
         wgpu=lock_versions(lock, "wgpu"),
@@ -174,6 +179,8 @@ def check_contract(p: Product) -> list[str]:
         msgs.append("main-app: [workspace.metadata.bk.package] main-app is not set")
     if p.rust_version is None:
         msgs.append("rust-version: not set; the kiosk builds with Rust 1.92")
+    elif not version_tuple(p.rust_version):
+        msgs.append(f"rust-version: {p.rust_version!r} is not a version; the kiosk builds with Rust 1.92")
     elif version_tuple(p.rust_version) > MAX_RUST:
         msgs.append(f"rust-version: {p.rust_version}; the kiosk builds with Rust 1.92, "
                     'set rust-version = "1.92.0" and run cargo update on Rust 1.92')
@@ -185,19 +192,26 @@ def check_contract(p: Product) -> list[str]:
     return msgs
 
 
-def load_map(path: Path) -> dict[str, str]:
+def load_map(path: Path) -> dict[str, tuple[str, str | None]]:
+    """Debian name -> (runtime: a Yocto package, board, none or class; build-time recipe or None)."""
     table = {}
-    for line in path.read_text().splitlines():
+    for number, line in enumerate(path.read_text().splitlines(), 1):
         fields = line.split("#", 1)[0].split()
-        if fields:
-            table[fields[0]] = fields[1]
+        if not fields:
+            continue
+        if len(fields) not in (2, 3):
+            raise ValueError(f"{path}:{number}: want <debian> <yocto|board|none|class> [<build recipe>]: {line}")
+        table[fields[0]] = (fields[1], fields[2] if len(fields) == 3 else None)
     return table
 
 
-def map_deps(apt: list[str], table: dict[str, str]) -> tuple[list[str], list[str]]:
-    yocto = [table[d] for d in apt if table.get(d) not in (None, "board", "none", "class")]
+def map_deps(apt: list[str], table: dict[str, tuple[str, str | None]]) -> tuple[list[str], list[str], list[str]]:
+    """(Yocto runtime packages, build-time recipes, unknown Debian names)."""
+    known = [table[d] for d in apt if d in table]
+    runtime = [r for r, _ in known if r not in ("board", "none", "class")]
+    build = [b for _, b in known if b]
     unknown = [d for d in apt if d not in table]
-    return yocto, unknown
+    return runtime, build, unknown
 
 
 def git(*args: str, cwd: Path | None = None) -> str:
@@ -288,8 +302,11 @@ def git_dep_lines(git_deps: list[str]) -> list[str]:
     return lines
 
 
-def extra_lines(yocto: list[str], unknown: list[str], git_deps: list[str]) -> str:
+def extra_lines(yocto: list[str], build: list[str], unknown: list[str], git_deps: list[str]) -> str:
     lines = []
+    if build:
+        lines += ["", "# Libraries the app links at build time (scripts/deb-to-yocto.map)",
+                  f'DEPENDS:append = " {" ".join(build)}"']
     if yocto:
         lines += ["", "# Runtime libraries from the app's system-deps.apt (scripts/deb-to-yocto.map)",
                   f'RDEPENDS:${{PN}}:append = " {" ".join(yocto)}"']
@@ -359,7 +376,7 @@ def generate(args: argparse.Namespace, layer: Path) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
     lic_name, lic_text = license_file(clone, rev)
-    yocto, unknown = map_deps(product.apt_deps, load_map(MAP_FILE))
+    yocto, build, unknown = map_deps(product.apt_deps, load_map(MAP_FILE))
     page = homepage(src, product)
     values = {
         "NAME": args.name,
@@ -374,7 +391,7 @@ def generate(args: argparse.Namespace, layer: Path) -> int:
         "BUILDKIT_TAG": product.buildkit_tag,
         "BUILDKIT_SRCREV": buildkit_srcrev(product.buildkit_tag),
         "VERSION": product.version,
-        "EXTRA": extra_lines(yocto, unknown, product.git_deps),
+        "EXTRA": extra_lines(yocto, build, unknown, product.git_deps),
     }
     files = {t.removesuffix(".in"): render(t, values) for t in ("layer.conf.in", "app.conf.in", "recipe.bb.in")}
     write_layer(layer, args.name, files, crates_inc(clone, args.name))
@@ -393,7 +410,7 @@ def main(argv: list[str]) -> int:
         return 3
     try:
         return generate(args, layer)
-    except FetchError as e:
+    except (FetchError, OSError, ValueError, subprocess.CalledProcessError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 
