@@ -1,0 +1,13 @@
+#!/bin/sh
+# Starts the X server on tty1 with a single client: the kiosk app.
+# When the app exits, X stops and systemd restarts the service.
+# Export every VAR=value line from /etc/default/kiosk to the app
+if [ -f /etc/default/kiosk ]; then
+    set -a
+    . /etc/default/kiosk
+    set +a
+fi
+
+APP="${KIOSK_APP:-/usr/bin/bowlingbox}"
+
+exec xinit "$APP" -- :0 vt1 -nocursor -nolisten tcp

@@ -1,0 +1,30 @@
+
+# ---- bowlingbox-os settings (appended by setup.sh) ----
+
+MACHINE ?= "qemuarm64"
+
+# systemd is needed for the kiosk autostart service
+INIT_MANAGER = "systemd"
+
+# Poky already enables x11 and opengl; listed here so it's explicit
+DISTRO_FEATURES:append = " x11 opengl"
+
+# Smaller build: drop features the kiosk does not use (sound goes through ALSA)
+DISTRO_FEATURES:remove = "wayland vulkan ptest pulseaudio bluetooth nfc 3g pcmcia"
+
+# --- Which app the kiosk runs ---------------------------------------
+# Step 1: prove the boot -> X -> autostart chain with a demo app.
+KIOSK_PACKAGES = "mesa-demos"
+KIOSK_APP = "/usr/bin/glxgears"
+
+# Step 2: once files/bowlingbox exists, comment the two lines above
+# and uncomment these (these are also the defaults):
+#KIOSK_PACKAGES = "bowlingbox"
+#KIOSK_APP = "/usr/bin/bowlingbox"
+
+# While developing: root login with no password on the serial console.
+# Remove before making a final image.
+EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
+
+# Faster software rendering in QEMU (LLVM-based llvmpipe); longer build
+#PACKAGECONFIG:append:pn-mesa = " gallium-llvm"

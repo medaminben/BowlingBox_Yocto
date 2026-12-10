@@ -1,0 +1,8 @@
+layers/
+build-*/
+sdk/
+Bowlingbox_R/
+.rustup/
+.cargo/
+.cargo-linker-*
+meta-bowlingbox/recipes-apps/bowlingbox/files/bowlingbox

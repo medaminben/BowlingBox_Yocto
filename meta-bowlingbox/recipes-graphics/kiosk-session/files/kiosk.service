@@ -1,0 +1,13 @@
+[Unit]
+Description=Kiosk: start one fullscreen app
+After=systemd-user-sessions.service sound.target
+Conflicts=getty@tty1.service
+
+[Service]
+EnvironmentFile=-/etc/default/kiosk
+ExecStart=/usr/bin/kiosk-start
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
