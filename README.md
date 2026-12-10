@@ -51,12 +51,17 @@ MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh
 bitbake kiosk-image               # the first build takes hours
 ```
 
-`KIOSK_APP_LAYER` picks the app when the build directory is first set up; it defaults to
-`meta-bowlingbox`. `scripts/build-nano.sh` does the same and adds limits for a 16 GB PC:
+`scripts/build-nano.sh` does the same and adds limits for a 16 GB PC.
+
+`KIOSK_APP_LAYER` picks the app when a build directory is first set up; it defaults to
+`meta-bowlingbox`. For another app, start from a `build/nano` that is not set up yet:
 
 ```
 KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh
 ```
+
+On a `build/nano` set up for another app, `setup.sh` stops with an error
+([Limits and gotchas](docs/manual/content/en/add-an-app.md#limits)).
 
 Then flash the bootloader once, make the SD card image, and write it:
 [Flashing](docs/manual/content/en/flashing.md).

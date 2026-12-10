@@ -54,7 +54,8 @@ docker run --rm -v "$PWD":"$PWD" crops/poky:ubuntu-22.04 --workdir="$PWD" bash s
 ```
 
 This builds BowlingBox. For another app, on a `build/nano` not set up yet, add
-`-e KIOSK_APP_LAYER=meta-<name>` after `docker run`.
+`-e KIOSK_APP_LAYER=meta-<name>` after `docker run`. On a `build/nano` set up for another app,
+`setup.sh` stops with an error ([Limits](add-an-app.md#limits)).
 
 Both builds share `build/downloads` and `build/sstate-cache`, so the second one reuses Rust and
 LLVM.

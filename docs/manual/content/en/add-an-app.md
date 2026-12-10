@@ -75,8 +75,9 @@ in `app.conf`, as `meta-bowlingbox` does.
 ## Selecting the app {#select}
 
 `scripts/setup.sh` reads `KIOSK_APP_LAYER` (default `meta-bowlingbox`) when it creates a build
-directory. It adds that layer after `meta-jetson-kiosk` and puts `require conf/app.conf` into
-`local.conf`. Inside the container:
+directory, and checks that the layer has a `conf/app.conf` before it clones anything. It adds
+that layer after `meta-jetson-kiosk` and puts `require conf/app.conf` into `local.conf`.
+Inside the container:
 
 ```
 KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh
@@ -139,11 +140,13 @@ Cargo cannot fetch during a BitBake build, so each one needs to be fetched by Bi
   generate from its git URL before you commit the layer.
 - **The app is fixed when a build directory is set up.** `build-nano.sh` always uses
   `build/nano`, and `setup.sh` reads `KIOSK_APP_LAYER` only when it creates `conf/local.conf`.
-  On an existing `build/nano` the variable has no effect. To switch apps, either delete
-  `build/nano/conf` and run `KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh` again
-  (downloads and shared state stay), or change the app layer's line in
-  `build/nano/conf/bblayers.conf` by hand. `bitbake-layers remove-layer` on the old app layer
-  fails: without an app layer, `require conf/app.conf` has nothing to read.
+  On an existing `build/nano`, `setup.sh` stops with an error if `KIOSK_APP_LAYER` names a
+  layer that is not in `conf/bblayers.conf`; without the variable it keeps the layer it has.
+  To switch apps, either delete `build/nano/conf` and run
+  `KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh` again (downloads and shared state
+  stay), or change the app layer's line in `build/nano/conf/bblayers.conf` by hand.
+  `bitbake-layers remove-layer` on the old app layer fails: without an app layer,
+  `require conf/app.conf` has nothing to read.
 - **`--force` replaces the whole layer.** Hand edits in `meta-<name>/` are lost: a splash
   bbappend, extra `RDEPENDS`, git dependency lines. Commit the layer before you run the script
   again, and compare with `git diff` after.
