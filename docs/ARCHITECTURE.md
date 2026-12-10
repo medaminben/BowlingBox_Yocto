@@ -1,8 +1,10 @@
 # Architecture
 
-BowlingBox Yocto is one Yocto layer, `meta-bowlingbox`, plus the scripts that build it. It turns
-poky (Kirkstone), meta-tegra and meta-lts-mixins into an image that boots a Jetson Nano straight
-into the Bowlingbox game. The same layer builds a `qemuarm64` image for tests without the board.
+BowlingBox Yocto is two Yocto layers plus the scripts that build them. `meta-jetson-kiosk` is the
+board: it turns poky (Kirkstone), meta-tegra and meta-lts-mixins into an image that boots a Jetson
+Nano straight into one fullscreen app. `meta-bowlingbox` is the app: it names the Bowlingbox game
+and builds it. Another app is another layer like it, written by `scripts/new-app.sh`. The same
+layers build a `qemuarm64` image for tests without the board.
 
 ## From source to board
 
@@ -15,15 +17,21 @@ into the Bowlingbox game. The same layer builds a `qemuarm64` image for tests wi
 |---|---|
 | [`scripts/run-docker.sh`](../scripts/run-docker.sh) | Opens a shell in the build container `crops/poky:ubuntu-22.04` |
 | [`scripts/setup.sh`](../scripts/setup.sh) | Clones the layers, creates `build/qemu` or `build/nano`, appends the template to `local.conf` |
-| [`conf-templates/local.conf.append`](../conf-templates/local.conf.append) | The project's build settings: kiosk app, features, kernel arguments, development access |
-| [`scripts/update-crates.py`](../scripts/update-crates.py) | Writes the game's crate list from its `Cargo.lock` (on the PC) |
+| [`conf-templates/local.conf.append`](../conf-templates/local.conf.append) | The board's build settings: features, kernel arguments, development access |
+| [`scripts/new-app.sh`](../scripts/new-app.sh), [`scripts/new_app.py`](../scripts/new_app.py) | Writes an app layer for a buildkit-rust product (on the PC) |
+| [`scripts/deb-to-yocto.map`](../scripts/deb-to-yocto.map) | Debian package names to Yocto packages, for the generator |
+| [`scripts/update-crates.py`](../scripts/update-crates.py) | Writes an app's crate list from its `Cargo.lock` (on the PC) |
+| [`scripts/check-no-ids.sh`](../scripts/check-no-ids.sh), [`scripts/hooks/pre-commit`](../scripts/hooks/pre-commit) | Keeps board IDs, private paths and dates out of commits |
 | [`scripts/*.sh`](../scripts) | Build, boot and card-image helpers, listed below |
-| [`meta-bowlingbox/recipes-core/images/bowlingbox-image.bb`](../meta-bowlingbox/recipes-core/images/bowlingbox-image.bb) | The image |
-| [`meta-bowlingbox/recipes-graphics/kiosk-session/`](../meta-bowlingbox/recipes-graphics/kiosk-session) | `kiosk.service`, `kiosk-start`, `/etc/default/kiosk`, the Jetson `asound.conf`, the QEMU X config |
+| [`meta-jetson-kiosk/recipes-core/images/kiosk-image.bb`](../meta-jetson-kiosk/recipes-core/images/kiosk-image.bb) | The image |
+| [`meta-jetson-kiosk/recipes-graphics/kiosk-session/`](../meta-jetson-kiosk/recipes-graphics/kiosk-session) | `kiosk.service`, `kiosk-start`, `/etc/default/kiosk`, the Jetson `asound.conf`, the QEMU X config |
+| [`meta-jetson-kiosk/recipes-core/psplash/`](../meta-jetson-kiosk/recipes-core/psplash) | The boot splash: default picture, colours, bar, and `splash-hold` |
+| [`meta-jetson-kiosk/recipes-connectivity/usb-gadget-net/`](../meta-jetson-kiosk/recipes-connectivity/usb-gadget-net) | Development only: the USB network adapter |
+| [`meta-jetson-kiosk/recipes-graphics/libxkbcommon/`](../meta-jetson-kiosk/recipes-graphics/libxkbcommon) | Makes libxkbcommon's split packages resolvable |
+| [`meta-jetson-kiosk/classes/buildkit-rust-app.bbclass`](../meta-jetson-kiosk/classes/buildkit-rust-app.bbclass) | What every buildkit-rust app recipe shares |
+| [`meta-bowlingbox/conf/app.conf`](../meta-bowlingbox/conf/app.conf) | The app the kiosk runs, its arguments, environment and splash |
 | [`meta-bowlingbox/recipes-apps/bowlingbox/`](../meta-bowlingbox/recipes-apps/bowlingbox) | The game, built from source with Cargo, and its crate list |
-| [`meta-bowlingbox/recipes-core/psplash/`](../meta-bowlingbox/recipes-core/psplash) | The boot splash: picture, colours, bar, and `splash-hold` |
-| [`meta-bowlingbox/recipes-connectivity/usb-gadget-net/`](../meta-bowlingbox/recipes-connectivity/usb-gadget-net) | Development only: the USB network adapter |
-| [`meta-bowlingbox/recipes-graphics/libxkbcommon/`](../meta-bowlingbox/recipes-graphics/libxkbcommon) | Makes libxkbcommon's split packages resolvable |
+| [`meta-bowlingbox/recipes-core/psplash/`](../meta-bowlingbox/recipes-core/psplash) | The game's splash picture |
 | `layers/` | poky, meta-tegra, meta-lts-mixins; cloned by `scripts/setup.sh`, not part of the project |
 | `build/` | Build directories, downloads, shared state, the card image and logs; all build output |
 
@@ -33,16 +41,16 @@ Helper scripts in `scripts/`, run inside the container:
 |---|---|
 | `build-image.sh` | QEMU image build |
 | `run-qemu.sh` | Boots the QEMU image; screen on VNC port 5900, serial console on the terminal |
-| `build-nano.sh` | Nano image build; switches `local.conf` to the game and adds the PC limits on first run |
-| `build-game.sh` | Builds only the game for the Nano (`bitbake bowlingbox`) |
-| `make-sdcard-image.sh` | Writes `build/nano/flash/bowlingbox-nano-sdcard.img` from the unpacked `tegraflash` archive |
+| `build-nano.sh` | Nano image build in `build/nano`; adds the PC limits on first run |
+| `build-game.sh` | Builds only the app's packages (`KIOSK_PACKAGES`) for the Nano |
+| `make-sdcard-image.sh` | Writes `build/nano/flash/<KIOSK_NAME>-nano-sdcard.img` from the unpacked `tegraflash` archive |
 | `check-config.sh` | Prints the final `DISTRO_FEATURES`, kiosk environment and runtime dependencies of both builds |
-| `check-phase2.sh` | QEMU build: switches the kiosk to the game, checks the layers, the game recipe's variables, the dependency graph, and fetches and unpacks the game |
+| `check-phase2.sh` | QEMU build: prints the kiosk lines, checks the layers, the game recipe's variables, the dependency graph, and fetches and unpacks the game |
 | `check-postfuncs.sh` | Shows that the game recipe's buildkit `[patch]` fix runs after `do_configure` |
 
 ## Layers
 
-![The four layers, poky, meta-tegra, meta-lts-mixins and meta-bowlingbox, stacked by dependency](images/diagrams/architecture-layers.svg)
+![The five layers, poky, meta-tegra, meta-lts-mixins, meta-jetson-kiosk and meta-bowlingbox, stacked by dependency](images/diagrams/architecture-layers.svg)
 <sub>[source](diagrams/architecture-layers.mmd)</sub>
 
 An arrow means "builds on".
@@ -52,23 +60,63 @@ An arrow means "builds on".
 | poky | `kirkstone` | `445a6223` | OpenEmbedded core, BitBake, psplash, X.Org |
 | meta-tegra | `kirkstone-l4t-r32.7.x` | `94e3db31` | Nano machine, L4T R32.7.6 kernel 4.9, bootloaders, NVIDIA X and Vulkan drivers, flash tools |
 | meta-lts-mixins | `kirkstone/rust` | `6baa9afe` | Rust 1.92 and the `cargo` class |
-| meta-bowlingbox | (this project) | | everything listed above |
+| meta-jetson-kiosk | (this project) | | the image, kiosk session, splash, sound, development access, the app class |
+| meta-bowlingbox | (this project) | | the app: `app.conf`, the game recipe, the splash picture |
 
-`meta-bowlingbox` has priority 10 and depends on `core` and `lts-rust-mixin`.
+`meta-jetson-kiosk` has priority 10 and depends on `core` and `lts-rust-mixin`. An app layer has
+priority 10 and depends on `core`, `jetson-kiosk` and `lts-rust-mixin`. The board layer never
+names an app. `meta-tegra` is added only for Nano builds; `setup.sh` adds the app layer last.
 
-## The image
+## Board layer and app layer {#board-and-app}
 
-`bowlingbox-image` installs `packagegroup-core-boot` (kernel, systemd, BusyBox shell),
+![What the app layer sets and what the board layer does with it](images/diagrams/architecture-board-and-app-layers.svg)
+<sub>[source](diagrams/architecture-board-and-app-layers.mmd)</sub>
+
+`setup.sh` puts `require conf/app.conf` into `local.conf` when it creates a build directory, for
+the layer `KIOSK_APP_LAYER` names (default `meta-bowlingbox`). `app.conf` sets:
+
+| Variable | Board default | Used by |
+|---|---|---|
+| `KIOSK_NAME` | `kiosk` | `/etc/default/kiosk`, the USB product name, the SD card image name |
+| `KIOSK_PACKAGES` | empty | `kiosk-image`, which installs them |
+| `KIOSK_APP` | empty: `kiosk-start` then exits with an error | `kiosk-start`, the program X runs |
+| `KIOSK_ARGS` | empty | its arguments, split on spaces |
+| `KIOSK_ENV` | per machine, see [the image](#image) | extra environment, one `VAR=value` per word |
+| `KIOSK_SPLASH` | `splash-default.png` | the psplash bbappend; the app layer adds its picture's folder with its own bbappend |
+
+## The app class {#class}
+
+`buildkit-rust-app.bbclass` builds a Rust app whose `build.rs` uses buildkit-rust. It fetches
+buildkit-rust at `BUILDKIT_RUST_SRCREV` beside the app (`SRCREV_FORMAT = "app_buildkit"`),
+points Cargo's `[patch]` at `crates/buildkit` inside that workspace, runs
+`cargo build -p ${BUILDKIT_MAIN_APP} --no-default-features`, exports `CARGO_TARGET_DIR`, depends
+on `alsa-lib`, and sets the X libraries winit and wgpu load with `dlopen` as `RDEPENDS`. A recipe
+sets `SRC_URI` (with `name=app`), `SRCREV_app`, `BUILDKIT_MAIN_APP`, `BUILDKIT_RUST_SRCREV` and
+its licence, inherits the class, and requires its crate list. It adds packages with
+`RDEPENDS:${PN}:append`.
+
+## The generator {#generator}
+
+`scripts/new-app.sh <name> <git URL> [<branch>]` clones the app into `build/apps/<name>`, reads
+`Cargo.toml` and `Cargo.lock`, and checks the kiosk contract: Rust 1.92 or older, eframe 0.35
+and wgpu 29 in the lock, X11-only eframe features. It maps `system-deps.apt` through
+`scripts/deb-to-yocto.map`, then writes `meta-<name>/` from the templates in
+`scripts/templates/app/`. Exit codes: 0 written, 1 contract not met, 2 usage, fetch or input
+error, 3 layer exists. [Adding an app](manual/content/en/add-an-app.md) has the details.
+
+## The image {#image}
+
+`kiosk-image` installs `packagegroup-core-boot` (kernel, systemd, BusyBox shell),
 `kiosk-session` and the app named in `KIOSK_PACKAGES`. No desktop, no window manager, no package
-manager. On the Nano the image holds 172 packages and uses about 1.2 GiB of its 14 GiB root
+manager. On the Nano, with BowlingBox, the image holds 172 packages and uses about 1.2 GiB of its 14 GiB root
 filesystem.
 
 | Part | Nano (`tegra`) | QEMU (`qemuall`) |
 |---|---|---|
 | X server | `xserver-xorg-tegra` with the NVIDIA driver | Xorg with Mesa, `modesetting`, no acceleration |
-| Game graphics | `WGPU_BACKEND=vulkan`, NVIDIA Vulkan 32.7.6 | `WGPU_BACKEND=gl BOWLINGBOX_RENDER=basic` on softpipe, `WGPU_VALIDATION_INDIRECT_CALL=0` |
+| App graphics | `WGPU_BACKEND=vulkan`, NVIDIA Vulkan 32.7.6 | `WGPU_BACKEND=gl` on softpipe, `WGPU_VALIDATION_INDIRECT_CALL=0`; BowlingBox adds `BOWLINGBOX_RENDER=basic` |
 | Sound | ALSA, `/etc/asound.conf`: dmix on `hw:tegrahda,3` | none configured |
-| Boot splash | psplash with the game's picture, held 5 s | none |
+| Boot splash | psplash with the app's picture (`KIOSK_SPLASH`), held 5 s | none |
 | Kernel arguments | `quiet` in `extlinux.conf` | default |
 | Development access | USB network, Ethernet, dropbear, alsa-utils | serial console |
 
@@ -86,21 +134,22 @@ What happens in order:
 ![Boot order from the bootloaders through U-Boot and the kernel to systemd](images/diagrams/architecture-boot-sequence.svg)
 <sub>[source](diagrams/architecture-boot-sequence.mmd)</sub>
 
-The full X command is
-`xinit /usr/bin/bowlingbox --kiosk -- :0 vt1 -nocursor -nolisten tcp -s 0 -dpms`.
+For BowlingBox the full X command is
+`xinit /usr/bin/bowlingbox --kiosk -- :0 vt1 -nocursor -nolisten tcp -s 0 -dpms`: `KIOSK_APP`,
+then `KIOSK_ARGS`.
 `usb-gadget-net.service` also starts in development images.
 
 `kiosk.service` has `Restart=always` and `RestartSec=2`, and `Conflicts=getty@tty1.service`, so
 no login prompt competes for the screen. `kiosk-start` exports every `VAR=value` line of
-`/etc/default/kiosk` to the game.
+`/etc/default/kiosk` to the app.
 
 ## The game recipe
 
-`bowlingbox_git.bb` fetches Bowlingbox_R (branch `feat/kiosk-yocto`, pinned by
-`SRCREV_bowlingbox`) and buildkit-rust (tag v0.3.1). The crates.io dependencies come from
+`bowlingbox_git.bb` fetches Bowlingbox_R (branch `feat/kiosk-yocto`, pinned by `SRCREV_app`)
+and, through the class, buildkit-rust (tag v0.3.1). The crates.io dependencies come from
 `bowlingbox-crates.inc`, because Cargo cannot download during a BitBake build. The build runs
-`cargo build -p bowlingbox --no-default-features`: X11 only. `RDEPENDS` lists the X libraries
-winit loads with `dlopen`, so BitBake cannot see them.
+`cargo build -p bowlingbox --no-default-features`: X11 only. The recipe needs nothing beyond the
+class.
 
 ## Sound path
 
@@ -115,6 +164,7 @@ panicking.
 ![Development network between the PC and the Nano over the USB adapter](images/diagrams/architecture-dev-network.svg)
 <sub>[source](diagrams/architecture-dev-network.mmd)</sub>
 
-`usb-gadget-net` builds the gadget in `/sys/kernel/config/usb_gadget/bowlingbox` and binds it
-to the first USB device controller. Ethernet gets an address by DHCP through poky's
+`usb-gadget-net` builds the gadget in `/sys/kernel/config/usb_gadget/kiosk` and binds it to
+the first USB device controller. Its product string, which the PC shows, is `KIOSK_NAME` from
+`/etc/default/kiosk`: `bowlingbox` for the game. Ethernet gets an address by DHCP through poky's
 `80-wired.network`.

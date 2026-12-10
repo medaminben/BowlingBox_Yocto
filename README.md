@@ -10,18 +10,23 @@
 </p>
 
 A minimal Linux, built with Yocto Kirkstone, that boots a Jetson Nano Developer Kit straight into
-the Bowlingbox game. Power on, a splash with a progress bar for 5 seconds, then the game
-fullscreen. There is no login or desktop, and no Ubuntu on the device. Ubuntu 22.04 runs only
-inside the Docker container on your PC, as the build machine.
+one fullscreen app. Power on, a splash with a progress bar for 5 seconds, then the app. There is
+no login or desktop, and no Ubuntu on the device. Ubuntu 22.04 runs only inside the Docker
+container on your PC, as the build machine.
 
-The same layer builds a `qemuarm64` image, to test the boot chain without the board.
+The repo is a base for such kiosks. `meta-jetson-kiosk` holds the board: image, kiosk session,
+splash, sound, development access. Each app is one more layer with a `conf/app.conf`. The first
+app is the Bowlingbox game, in `meta-bowlingbox`; `scripts/new-app.sh` writes the layer for
+another Rust app made with buildkit-rust ([Adding an app](docs/manual/content/en/add-an-app.md)).
+
+The same layers build a `qemuarm64` image, to test the boot chain without the board.
 
 ![How a PC in a Docker container builds the SD card image that the Jetson Nano boots](docs/images/diagrams/readme-overview.svg)
 <sub>[source](docs/diagrams/readme-overview.mmd)</sub>
 
 ## Status
 
-Runs on a Jetson Nano B01:
+Runs on a Jetson Nano B01, with BowlingBox:
 
 - The game draws with Vulkan on the Nano's GPU, with sound over HDMI.
 - Esc in the game asks to shut down or restart the board.
@@ -39,16 +44,19 @@ On your PC (Linux, or WSL2 on Windows), in this folder:
 scripts/run-docker.sh
 ```
 
-Inside the container, the Jetson Nano image:
+Inside the container, the Jetson Nano image with BowlingBox:
 
 ```
 MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh
-bitbake bowlingbox-image          # the first build takes hours
+bitbake kiosk-image               # the first build takes hours
 ```
 
-In `build/nano/conf/local.conf`, switch the kiosk from the `glxgears` demo to the game first:
-comment the three `glxgears` lines and uncomment the three `bowlingbox` lines.
-`scripts/build-nano.sh` does this for you.
+`KIOSK_APP_LAYER` picks the app when the build directory is first set up; it defaults to
+`meta-bowlingbox`. `scripts/build-nano.sh` does the same and adds limits for a 16 GB PC:
+
+```
+KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh
+```
 
 Then flash the bootloader once, make the SD card image, and write it:
 [Flashing](docs/manual/content/en/flashing.md).
@@ -57,7 +65,7 @@ The QEMU image instead:
 
 ```
 source scripts/setup.sh
-bitbake bowlingbox-image
+bitbake kiosk-image
 runqemu qemuarm64 slirp publicvnc     # screen: VNC viewer on localhost:5900
 ```
 
@@ -70,28 +78,36 @@ commits:
 git config core.hooksPath scripts/hooks
 ```
 
+`scripts/check-no-ids.sh --all` runs the same check over every tracked file.
+
 ## Layout
 
 ```
 scripts/                  run-docker.sh: opens a shell in the build container (crops/poky:ubuntu-22.04)
                           setup.sh: clones poky, meta-lts-mixins (and meta-tegra for the Nano),
                             creates build/qemu/ or build/nano/, adds the layers
+                          new-app.sh: writes meta-<name>/ for a buildkit-rust app
                           build-nano.sh, build-game.sh, make-sdcard-image.sh, run-qemu.sh, ...
-                          and update-crates.py (the game's crate list from its Cargo.lock)
+                          update-crates.py: an app's crate list from its Cargo.lock
+                          check-no-ids.sh and hooks/: the pre-commit check
 conf-templates/           settings appended to build/<qemu|nano>/conf/local.conf
-meta-bowlingbox/          the layer
-  recipes-core/images/            the image
+meta-jetson-kiosk/        the board layer, shared by every app
+  recipes-core/images/            kiosk-image
   recipes-graphics/kiosk-session/ systemd service: X + one app; the Nano's sound config
-  recipes-apps/bowlingbox/        the game, built from source with Rust 1.92
   recipes-core/psplash/           the boot splash and its timed hold
   recipes-connectivity/usb-gadget-net/  development: network over the USB cable
   recipes-graphics/libxkbcommon/  makes the keyboard library's packages installable
+  classes/buildkit-rust-app.bbclass     builds a buildkit-rust app with Rust 1.92
+meta-bowlingbox/          the first app layer
+  conf/app.conf                   which app the kiosk runs, its arguments and splash
+  recipes-apps/bowlingbox/        the game, built from source
+  recipes-core/psplash/           the game's splash picture
 docs/                     architecture, manual
 ```
 
 ## What's in the image
 
-`packagegroup-core-boot` (kernel, systemd, shell), X server, `xinit`, the game and its kiosk
+`packagegroup-core-boot` (kernel, systemd, shell), X server, `xinit`, the app and its kiosk
 service. On the Nano: NVIDIA's X and Vulkan drivers, psplash, and an ALSA configuration for HDMI.
 Development images add a USB network adapter, the dropbear SSH server and `alsa-utils`, and let
 root log in with no password; remove these before a final image
@@ -101,8 +117,9 @@ root log in with no password; remove these before a final image
 
 | Doc | Topic |
 |---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Layers, image contents, boot chain, sound path, development network |
-| [Manual](docs/manual/content/en/index.md) | Building, flashing, configuration, development, troubleshooting |
+| [Architecture](docs/ARCHITECTURE.md) | Board and app layers, image contents, boot chain, sound path, development network |
+| [Manual](docs/manual/content/en/index.md) | Building, flashing, configuration, development, adding an app, troubleshooting |
+| [Adding an app](docs/manual/content/en/add-an-app.md) | The kiosk contract, `new-app.sh`, dependencies, limits |
 | [Changelog](CHANGELOG.md) | What the image contains |
 | [Docs index](docs/README.md) | Every document, by audience |
 
@@ -110,4 +127,4 @@ The early commits rebuild the project's milestones for reading; only the latest 
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The game has its own license (MIT) in its repository.
+MIT, see [LICENSE](LICENSE). Each app has its own license in its repository; the game's is MIT.

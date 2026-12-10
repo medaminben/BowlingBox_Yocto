@@ -1,0 +1,10 @@
+flowchart TD
+    P["buildkit-rust product<br/>on a git URL and branch"] --> G["scripts/new-app.sh &lt;name&gt; &lt;url&gt; &lt;branch&gt;"]
+    G --> C{"Exit code"}
+    C -- "1: contract not met" --> F["Fix the app on its branch,<br/>commit and push"] --> G
+    C -- "2: usage, fetch or input error" --> E["Fix the arguments,<br/>the URL or the map"] --> G
+    C -- "3: meta-&lt;name&gt; exists" --> X["Keep it, or run again<br/>with --force"]
+    C -- "0: layer written" --> R["Read the recipe:<br/>unmapped Debian packages,<br/>git dependencies, kernel modules"]
+    R --> K["Commit meta-&lt;name&gt;"]
+    K --> B["KIOSK_APP_LAYER=meta-&lt;name&gt;<br/>scripts/build-nano.sh,<br/>on a build/nano with no conf/ yet"]
+    B --> S["scripts/make-sdcard-image.sh<br/>&lt;name&gt;-nano-sdcard.img"]

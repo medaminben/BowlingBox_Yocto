@@ -12,9 +12,11 @@ summary: Flash the bootloader once, make the SD card image, write and verify the
 On the PC, in the project folder:
 
 ```
-T=$(readlink -f build/nano/tmp/deploy/images/jetson-nano-devkit/bowlingbox-image-jetson-nano-devkit.tegraflash.tar.gz)
+T=$(readlink -f build/nano/tmp/deploy/images/jetson-nano-devkit/kiosk-image-jetson-nano-devkit.tegraflash.tar.gz)
 rm -rf build/nano/flash && mkdir build/nano/flash && tar xzf $T -C build/nano/flash
 ```
+
+The root filesystem is then `build/nano/flash/kiosk-image.ext4`.
 
 ## The bootloader, once per board {#qspi}
 
@@ -41,7 +43,8 @@ change to something that lives in QSPI, such as `KERNEL_ARGS`.
 docker run --rm -v "$PWD":"$PWD" crops/poky:ubuntu-22.04 --workdir="$PWD" bash scripts/make-sdcard-image.sh
 ```
 
-This writes `build/nano/flash/bowlingbox-nano-sdcard.img`: 15,840,000,000 bytes, a GPT with one
+This writes `build/nano/flash/<KIOSK_NAME>-nano-sdcard.img`, named by the app's `app.conf`:
+`bowlingbox-nano-sdcard.img` for BowlingBox. It is 15,840,000,000 bytes, a GPT with one
 partition. The file is sparse and takes only a few hundred MB on disk.
 
 ## Writing the card {#write}
@@ -52,7 +55,8 @@ This erases the card. Do it on the PC, not in the container.
    name `lsblk` shows. A wrong name wipes another disk.
 2. Check that the name is a device: `ls -l /dev/sda` must start with `b`. If it starts with `-`,
    see [A file instead of the card](troubleshooting.md#dev-file).
-3. Write and verify in one go:
+3. Write and verify in one go (the example writes BowlingBox's image; for another app, put its
+   name in `IMG`):
    ```
    IMG=build/nano/flash/bowlingbox-nano-sdcard.img
    sudo dd if=$IMG of=/dev/sda bs=4M oflag=direct status=progress && sudo blockdev --flushbufs /dev/sda && sudo head -c 15840000000 /dev/sda | cmp - $IMG && echo IDENTICAL
@@ -65,8 +69,8 @@ This erases the card. Do it on the PC, not in the container.
 Put the card in the Nano, connect HDMI and power. Expected:
 
 1. The NVIDIA logo.
-2. The game's splash with an orange bar filling for about 5 seconds.
-3. The game, fullscreen.
+2. The app's splash with an orange bar filling for about 5 seconds.
+3. The app, fullscreen.
 
-If the screen stays black or the game keeps restarting, see
+If the screen stays black or the app keeps restarting, see
 [Troubleshooting](troubleshooting.md).
