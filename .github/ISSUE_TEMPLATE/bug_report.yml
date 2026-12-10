@@ -1,0 +1,55 @@
+name: Bug report
+description: Something sets up, builds, boots or runs wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out anything that identifies your board or network: serial numbers,
+        MAC addresses, ECIDs, UUIDs, IP addresses outside 192.168.55.x, and home paths.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - setup.sh and the build scripts
+        - Board layer (meta-jetson-kiosk)
+        - App layer or recipe (meta-<name>)
+        - new-app.sh generator
+        - SD card image and flashing
+        - Running board (boot, splash, app, sound, SSH)
+        - ID check and hook
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh
+        2. bitbake kiosk-image
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: 'Commit of this repo, MACHINE, the app layer, the host OS and `docker --version`. For board problems: the Nano model and the SD card size.'
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The failing bitbake task log, or `journalctl -b` from the board. Remove any IDs first.
+      render: text

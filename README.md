@@ -130,6 +130,13 @@ root log in with no password; remove these before a final image
 
 The early commits rebuild the project's milestones for reading; only the latest tree has been built.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run and the commit rules, and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes. The default image is a development image with root SSH
+and no password: don't put it on a network you don't trust.
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Each app has its own license in its repository; the game's is MIT.

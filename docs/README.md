@@ -23,3 +23,11 @@
 | Doc | Topic |
 |---|---|
 | [Changelog](../CHANGELOG.md) | What the image contains, by area |
+
+## Contributing
+
+| Doc | Topic |
+|---|---|
+| [Contributing](../CONTRIBUTING.md) | Setup, the checks CI runs, the no-IDs rule, commit style |
+| [Security policy](../SECURITY.md) | The open development image, reporting a vulnerability, scope |
+| [Code of conduct](../CODE_OF_CONDUCT.md) | Contributor Covenant 2.1 |

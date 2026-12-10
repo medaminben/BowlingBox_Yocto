@@ -2,7 +2,7 @@
 # Fails if the docs link to internal notes (HISTORY.md, decisions/), contain
 # dates, or have broken relative links. Usage: scripts/check-docs.sh
 cd "$(dirname "$0")/.." || exit 2
-files="README.md CHANGELOG.md docs/README.md docs/ARCHITECTURE.md docs/manual"
+files="README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md docs/README.md docs/ARCHITECTURE.md docs/manual"
 rc=0
 grep -rnE 'HISTORY\.md|decisions/' $files && rc=1
 grep -rnE '20[0-9]{2}-[0-9]{2}-[0-9]{2}' $files && rc=1
