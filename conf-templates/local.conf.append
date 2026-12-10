@@ -1,5 +1,5 @@
 
-# ---- BowlingBox Yocto settings (appended by setup.sh) ----
+# ---- Jetson kiosk settings (appended by setup.sh) ----
 
 MACHINE ?= "qemuarm64"
 
@@ -16,7 +16,7 @@ DISTRO_FEATURES:append = " x11 opengl"
 
 # Smaller build: drop features the kiosk does not use (sound goes through ALSA)
 DISTRO_FEATURES:remove = "wayland ptest pulseaudio bluetooth nfc 3g pcmcia"
-# The game uses Vulkan on the Jetson (NVIDIA's EGL fails wgpu's window check);
+# wgpu apps use Vulkan on the Jetson (NVIDIA's EGL fails wgpu's window check);
 # QEMU draws with Mesa's OpenGL and needs no Vulkan
 DISTRO_FEATURES:remove:qemuall = "vulkan"
 
@@ -42,7 +42,7 @@ EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
 # aplay/speaker-test for sound checks. Remove before making a final image.
 IMAGE_INSTALL:append:tegra = " usb-gadget-net dropbear alsa-utils"
 
-# QEMU's RAM; the default 256 MB leaves the game about 12 MB
+# QEMU's RAM; the default 256 MB left BowlingBox about 12 MB
 QB_MEM = "-m 1024"
 
 # Faster software rendering in QEMU (LLVM-based llvmpipe); longer build

@@ -17,7 +17,7 @@ mkdir -p layers
 if [ ! -d layers/poky ]; then
     git clone -b kirkstone https://git.yoctoproject.org/poky layers/poky
 fi
-# Rust 1.92 for Kirkstone, to build the game from source
+# Rust 1.92 for Kirkstone, to build the app from source
 if [ ! -d layers/meta-lts-mixins ]; then
     git clone -b kirkstone/rust https://git.yoctoproject.org/meta-lts-mixins layers/meta-lts-mixins
 fi

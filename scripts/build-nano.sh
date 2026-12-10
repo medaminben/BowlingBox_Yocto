@@ -11,7 +11,8 @@ if ! grep -q '^# ---- this PC' conf/local.conf; then
 BB_NUMBER_THREADS = "4"
 PARALLEL_MAKE = "-j 4"
 INHERIT += "rm_work"
-RM_WORK_EXCLUDE += "bowlingbox"
+# Keep the app's work directory: build-game.sh output is copied from it
+RM_WORK_EXCLUDE += "${KIOSK_PACKAGES}"
 CONF
 fi
 grep -n '^MACHINE\|^KIOSK\|^require\|^DL_DIR\|^SSTATE_DIR' conf/local.conf
