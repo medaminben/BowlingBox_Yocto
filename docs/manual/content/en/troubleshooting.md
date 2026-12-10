@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-order: 6
+order: 7
 summary: Every problem met so far while building and running the image, with the cause and the fix.
 ---
 
@@ -10,8 +10,8 @@ summary: Every problem met so far while building and running the image, with the
   `IMAGE_INSTALL`. It needs meta-openembedded, which this project does not use. Use
   `usb-gadget-net` instead.
 - `found a virtual manifest` while building the game: the buildkit `[patch]` points at the root
-  of the buildkit-rust workspace. The recipe's `bowlingbox_fix_buildkit_patch` fixes the path;
-  check that it still runs.
+  of the buildkit-rust workspace. `buildkit_rust_app_fix_patch` in
+  `buildkit-rust-app.bbclass` fixes the path; check that it still runs.
 - Cargo builds into the game's own `build/target`: the game's `.cargo/config.toml` wins over the
   cargo class. The recipe exports `CARGO_TARGET_DIR`.
 - A changed setting in `local.conf` has no effect on the next image: BitBake parsed the old file.
@@ -43,7 +43,8 @@ reader had no card. Run `sudo rm /dev/sda`, unplug the reader, plug it in again,
 - Black screen, the game never appears, `systemctl show kiosk -p NRestarts` grows: the game exits
   at start. `journalctl -u kiosk -b` shows why. Seen so far:
   - `libX11-xcb.so.1: cannot open shared object file`: a library winit loads at runtime is
-    missing; add it to `RDEPENDS` in `bowlingbox_git.bb`.
+    missing; add it to `RDEPENDS:${PN}:append` in the app's recipe, or to the class if every
+    app needs it.
   - `RequestAdapterError(NotFound { active_backends: GL, ... })`: the game tries OpenGL on
     NVIDIA. `/etc/default/kiosk` must have `WGPU_BACKEND=vulkan`.
   - `panicked at ... cpal ... the default host should always be available`: a game older than

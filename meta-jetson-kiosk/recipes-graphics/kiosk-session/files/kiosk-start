@@ -1,0 +1,20 @@
+#!/bin/sh
+# Starts the X server on tty1 with a single client: the kiosk app.
+# When the app exits, X stops and systemd restarts the service.
+# Export every VAR=value line from /etc/default/kiosk to the app
+if [ -f /etc/default/kiosk ]; then
+    set -a
+    . /etc/default/kiosk
+    set +a
+fi
+
+APP="$KIOSK_APP"
+if [ -z "$APP" ]; then
+    echo "kiosk-start: KIOSK_APP is empty: set it in the app layer's conf/app.conf" >&2
+    exit 1
+fi
+
+# KIOSK_ARGS is split on purpose: each word becomes one argument
+# -s 0 -dpms: never blank the screen (X blanks it after 10 minutes by default)
+# shellcheck disable=SC2086
+exec xinit "$APP" $KIOSK_ARGS -- :0 vt1 -nocursor -nolisten tcp -s 0 -dpms

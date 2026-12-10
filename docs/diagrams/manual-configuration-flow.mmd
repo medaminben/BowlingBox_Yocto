@@ -1,4 +1,5 @@
 flowchart LR
+    A["meta-&lt;app&gt;/conf/app.conf"] -- "require, from local.conf" --> L
     T["conf-templates/<br/>local.conf.append"] -- "setup.sh, once" --> L["build/.../conf/local.conf"]
     L --> R1["kiosk-session recipe"] --> F1["/etc/default/kiosk<br/>/etc/asound.conf"]
     L --> R2["psplash bbappend"] --> F2["splash-hold.service"]

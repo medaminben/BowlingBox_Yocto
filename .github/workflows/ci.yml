@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Shell syntax
+        run: for f in scripts/*.sh scripts/tests/*.sh scripts/hooks/pre-commit; do bash -n "$f" || exit 1; done
+
+      - name: Tests
+        run: |
+          bash scripts/tests/test-check-no-ids.sh
+          python3 -m unittest scripts/tests/test_new_app.py
+
+      - name: No board IDs, private paths or dates in the tree
+        run: scripts/check-no-ids.sh --all
+
+      - name: No board IDs, private paths or dates in the new commits
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          # On a pull request HEAD is GitHub's merge commit: check the PR's own head
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            commits=$(git rev-list "$BASE..$HEAD_SHA")
+          else
+            commits=$HEAD_SHA
+          fi
+          msg=$(mktemp)
+          rc=0
+          for c in $commits; do
+            scripts/check-no-ids.sh --rev "$c" || rc=1
+            git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' "$c" > "$msg"
+            scripts/check-no-ids.sh "$msg" || { echo "in the message or identity of $c"; rc=1; }
+          done
+          exit $rc
+
+      - name: Docs
+        run: |
+          scripts/check-docs.sh
+          scripts/render-diagrams.sh --check
+
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the upstream layers
+        uses: actions/cache@v4
+        with:
+          path: layers
+          key: layers-${{ hashFiles('scripts/setup.sh') }}
+
+      - name: Parse the QEMU and Nano builds
+        run: |
+          mkdir -p build
+          docker run --rm -v "$PWD":"$PWD" crops/poky:ubuntu-22.04 --workdir="$PWD" bash -c '
+            set -e
+            (source scripts/setup.sh > /dev/null && bitbake -p)
+            MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh > /dev/null
+            bitbake -p
+            echo "KIOSK_NAME=$(bitbake-getvar -q -r kiosk-image --value KIOSK_NAME)"
+          '

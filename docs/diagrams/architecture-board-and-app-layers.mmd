@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph APP["meta-&lt;app&gt;: one per app"]
+        AC["conf/app.conf<br/>KIOSK_NAME, KIOSK_PACKAGES,<br/>KIOSK_APP, KIOSK_ARGS,<br/>KIOSK_ENV, KIOSK_SPLASH"]
+        AR["recipes-apps/&lt;app&gt;/<br/>&lt;app&gt;_git.bb, &lt;app&gt;-crates.inc"]
+        AS["recipes-core/psplash/<br/>the app's splash (optional)"]
+    end
+    subgraph BOARD["meta-jetson-kiosk: the board, shared by every app"]
+        IMG["kiosk-image"]
+        KS["kiosk-session<br/>X, kiosk.service, kiosk-start"]
+        PS["psplash bbappend<br/>default splash, timed hold"]
+        GN["usb-gadget-net<br/>development network"]
+        CL["buildkit-rust-app.bbclass<br/>Rust 1.92 build, X11 libraries"]
+    end
+    AC -- "KIOSK_PACKAGES, KIOSK_NAME" --> IMG
+    AC -- "KIOSK_NAME, KIOSK_APP,<br/>KIOSK_ARGS, KIOSK_ENV" --> KS
+    AC -- "KIOSK_SPLASH" --> PS
+    AS -. "picture folder" .-> PS
+    AR -- "inherit" --> CL
+    KS -. "KIOSK_NAME in /etc/default/kiosk:<br/>the USB product name" .-> GN

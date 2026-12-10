@@ -1,11 +1,11 @@
 flowchart LR
     subgraph PC["Your PC"]
         subgraph C["Container crops/poky:ubuntu-22.04"]
-            L["layers<br/>poky, meta-tegra, meta-lts-mixins, meta-bowlingbox"] --> BB["bitbake bowlingbox-image"]
+            L["layers<br/>poky, meta-tegra, meta-lts-mixins,<br/>meta-jetson-kiosk, meta-&lt;app&gt;"] --> BB["bitbake kiosk-image"]
             BB --> TF["tegraflash archive<br/>root filesystem, bootloaders, flash scripts"]
-            TF --> SD["make-sdcard-image.sh<br/>bowlingbox-nano-sdcard.img"]
+            TF --> SD["make-sdcard-image.sh<br/>&lt;KIOSK_NAME&gt;-nano-sdcard.img"]
             TF --> QF["doflash.sh --spi-only"]
-            G["build-game.sh"] --> BIN["game binary"]
+            G["build-game.sh"] --> BIN["app binary"]
         end
         SD --> DD["dd, then cmp<br/>outside the container"]
     end

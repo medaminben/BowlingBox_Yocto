@@ -1,0 +1,19 @@
+# Debian package (system-deps.apt in the app's Cargo.toml) -> Yocto package.
+# One row per line: <debian-name> <yocto-name|board|none|class> [<build-recipe>]
+#   <yocto-name>  new-app.sh adds it to the recipe's RDEPENDS:${PN}:append
+#   board         meta-jetson-kiosk's image installs it (GPU libraries)
+#   none          not needed on the kiosk (X11 only, no Wayland)
+#   class         buildkit-rust-app.bbclass already depends on it
+#   <build-recipe>  optional: the recipe the app links against at build time;
+#                   new-app.sh adds it to DEPENDS:append
+libxkbcommon0       class
+libwayland-client0  none
+libx11-6            class
+libxcursor1         class
+libxrandr2          class
+libxi6              class
+libvulkan1          board
+libgl1              board
+libegl1             board
+libudev1            libudev     udev
+libasound2          class

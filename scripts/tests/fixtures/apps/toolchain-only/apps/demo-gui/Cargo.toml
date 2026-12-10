@@ -1,0 +1,18 @@
+[package]
+name = "demo-gui"
+version.workspace = true
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+demo-core = { path = "../../crates/core" }
+eframe = "0.37"
+# The PNG of a capture run (`--capture`).
+png = { version = "0.18.1", default-features = false }
+
+[build-dependencies]
+buildkit.workspace = true
+
+[lints]
+workspace = true

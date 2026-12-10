@@ -1,0 +1,1 @@
+SRC_URI[x-1.0.sha256sum] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"

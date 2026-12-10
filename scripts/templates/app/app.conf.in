@@ -1,0 +1,14 @@
+# The app the kiosk runs. setup.sh puts "require conf/app.conf" into
+# local.conf; settings below that line in local.conf override these.
+
+# Names the SD card image and the USB network adapter
+KIOSK_NAME = "@NAME@"
+
+# Packages the image installs for the app
+KIOSK_PACKAGES = "@NAME@"
+# The program the kiosk launches, and its arguments (split on spaces)
+KIOSK_APP = "/usr/bin/@MAIN_APP@"
+KIOSK_ARGS = "--kiosk"
+
+# No KIOSK_SPLASH: the board's default boot splash. For your own, add a
+# recipes-core/psplash bbappend with the picture and set KIOSK_SPLASH.

@@ -1,7 +1,7 @@
 ---
 title: Development
 order: 5
-summary: Connect to a running board over USB or Ethernet, copy a new game, change settings live.
+summary: Connect to a running board over USB or Ethernet, copy a new app build, change settings live.
 ---
 
 These steps need a development image: `debug-tweaks` and the `usb-gadget-net dropbear
@@ -25,15 +25,17 @@ cable carries data only.
 list shows it.
 
 There is no password. On the PC, `sudo dmesg -w` while plugging the cable shows whether the
-adapter appears (`Product: BowlingBox`, `cdc_ncm`).
+adapter appears: `cdc_ncm`, and `Product: bowlingbox`. The product is the app's `KIOSK_NAME` as
+written in its `app.conf`; generated apps have lower-case names.
 
 ![USB adapter link between the PC and the Nano](../../../images/diagrams/manual-development-network.svg)
 <sub>[source](../../../diagrams/manual-development-network.mmd)</sub>
 
-## Copying a new game {#deploy}
+## Copying a new app build {#deploy}
 
-Build only the game (see [A newer game commit](building.md#game)), then copy it. Stop the kiosk
-first: a game start right after the copy once reset a board on USB power.
+Build only the app (see [A newer app commit](building.md#game)), then copy it. The commands use
+BowlingBox; put in your app's name and program. Stop the kiosk first: a game start right after
+the copy once reset a board on USB power.
 
 ```
 B=build/nano/tmp/work/armv8a-poky-linux/bowlingbox/<version>/package/usr/bin/bowlingbox
@@ -49,7 +51,7 @@ server, so plain `scp` fails; use `ssh ... cat` as above or `scp -O`.
 
 ## Changing a setting live {#live}
 
-The root filesystem is writable. Edit a file, then restart the game:
+The root filesystem is writable. Edit a file, then restart the app:
 
 ```
 ssh root@192.168.55.1
@@ -64,7 +66,7 @@ A change made this way is lost with the next card write. Put it into the layer t
 
 | Question | Command on the board |
 |---|---|
-| Why did the game stop? | `journalctl -u kiosk -b` |
+| Why did the app stop? | `journalctl -u kiosk -b` |
 | How often did it restart? | `systemctl show kiosk -p NRestarts` |
 | Did sound open? | `journalctl -u kiosk -b \| grep "sound disabled"` |
 | Which buffer does the HDMI stream use? | `cat /proc/asound/card0/pcm3p/sub0/hw_params` |
@@ -75,7 +77,7 @@ A change made this way is lost with the next card write. Put it into the layer t
 
 The journal is kept in RAM: it starts empty after every boot.
 
-## Stopping the game {#stop}
+## Stopping the app {#stop}
 
-`systemctl stop kiosk` stops the game and X; the screen shows the console. `systemctl start
+`systemctl stop kiosk` stops the app and X; the screen shows the console. `systemctl start
 kiosk` starts them again.

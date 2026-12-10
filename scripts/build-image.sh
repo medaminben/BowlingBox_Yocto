@@ -5,4 +5,4 @@ cd "$(dirname "$0")/.."
 export BUILD_DIR=build/qemu
 source scripts/setup.sh
 grep -n '^KIOSK' conf/local.conf
-bitbake bowlingbox-image
+bitbake kiosk-image

@@ -1,0 +1,11 @@
+BBPATH .= ":${LAYERDIR}"
+
+BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+            ${LAYERDIR}/recipes-*/*/*.bbappend"
+
+BBFILE_COLLECTIONS += "@NAME@"
+BBFILE_PATTERN_@NAME@ = "^${LAYERDIR}/"
+BBFILE_PRIORITY_@NAME@ = "10"
+
+LAYERDEPENDS_@NAME@ = "core jetson-kiosk lts-rust-mixin"
+LAYERSERIES_COMPAT_@NAME@ = "kirkstone"
