@@ -6,6 +6,7 @@ SRC_URI = " \
     file://kiosk.service \
     file://kiosk-start \
 "
+SRC_URI:append:qemuall = " file://20-qemu-noaccel.conf"
 S = "${WORKDIR}"
 
 inherit systemd features_check
@@ -23,6 +24,9 @@ KIOSK_ARGS ?= "--kiosk"
 KIOSK_ENV ?= ""
 # QEMU has no real GPU: draw with Mesa in software via OpenGL
 KIOSK_ENV:append:qemuall = " WGPU_BACKEND=gl BOWLINGBOX_RENDER=basic"
+# wgpu's indirect-call validation shaders fail on Mesa's softpipe, and the
+# device request then ends in "Device(Lost)"; turn that validation off
+KIOSK_ENV:append:qemuall = " WGPU_VALIDATION_INDIRECT_CALL=0"
 
 do_install() {
     install -Dm0644 ${S}/kiosk.service ${D}${systemd_system_unitdir}/kiosk.service
@@ -36,10 +40,15 @@ do_install() {
     done
 }
 
+do_install:append:qemuall() {
+    install -Dm0644 ${S}/20-qemu-noaccel.conf ${D}${sysconfdir}/X11/xorg.conf.d/20-qemu-noaccel.conf
+}
+
 FILES:${PN} += "${systemd_system_unitdir}/kiosk.service"
 
 # ${XSERVER} is set per machine:
-#   qemuarm64 -> Xorg + Mesa software rendering + fbdev driver (from poky)
+#   qemuarm64 -> Xorg + Mesa software rendering + fbdev driver (from poky),
+#                plus modesetting below
 #   Jetson    -> Xorg + NVIDIA driver (from meta-tegra)
 RDEPENDS:${PN} = " \
     packagegroup-core-x11-xserver \
@@ -49,3 +58,8 @@ RDEPENDS:${PN} = " \
 
 # Mesa OpenGL ES / EGL libraries for the QEMU software renderer
 RDEPENDS:${PN}:append:qemuall = " libegl-mesa libgles2-mesa mesa-megadriver"
+
+# fbdev has no RandR outputs, so the game cannot learn the screen size; X picks
+# modesetting first when it is installed. 20-qemu-noaccel.conf turns its glamor
+# off: on softpipe it makes X's own drawing very slow.
+RDEPENDS:${PN}:append:qemuall = " xf86-video-modesetting"

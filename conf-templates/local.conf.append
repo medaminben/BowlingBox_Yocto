@@ -28,5 +28,8 @@ KIOSK_ARGS = ""
 # Remove before making a final image.
 EXTRA_IMAGE_FEATURES ?= "debug-tweaks"
 
+# QEMU's RAM; the default 256 MB leaves the game about 12 MB
+QB_MEM = "-m 1024"
+
 # Faster software rendering in QEMU (LLVM-based llvmpipe); longer build
 #PACKAGECONFIG:append:pn-mesa = " gallium-llvm"
