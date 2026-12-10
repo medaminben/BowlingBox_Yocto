@@ -40,8 +40,9 @@ do_configure[postfuncs] += "buildkit_rust_app_fix_patch"
 DEPENDS += "alsa-lib"
 
 # winit and wgpu load these with dlopen(), so BitBake cannot detect them.
-# libasound is linked normally and is found automatically.
-RDEPENDS:${PN} = " \
+# libasound is linked normally and is found automatically. An append, so an
+# RDEPENDS:${PN} = "..." in the recipe cannot drop them.
+RDEPENDS:${PN}:append = " \
     libx11 libx11-xcb \
     libxcursor \
     libxrandr \

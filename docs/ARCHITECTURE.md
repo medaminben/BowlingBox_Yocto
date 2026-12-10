@@ -90,7 +90,7 @@ the layer `KIOSK_APP_LAYER` names (default `meta-bowlingbox`). `app.conf` sets:
 buildkit-rust at `BUILDKIT_RUST_SRCREV` beside the app (`SRCREV_FORMAT = "app_buildkit"`),
 points Cargo's `[patch]` at `crates/buildkit` inside that workspace, runs
 `cargo build -p ${BUILDKIT_MAIN_APP} --no-default-features`, exports `CARGO_TARGET_DIR`, depends
-on `alsa-lib`, and sets the X libraries winit and wgpu load with `dlopen` as `RDEPENDS`. A recipe
+on `alsa-lib`, and appends the X libraries winit and wgpu load with `dlopen` to `RDEPENDS`. A recipe
 sets `SRC_URI` (with `name=app`), `SRCREV_app`, `BUILDKIT_MAIN_APP`, `BUILDKIT_RUST_SRCREV` and
 its licence, inherits the class, and requires its crate list. It adds packages with
 `RDEPENDS:${PN}:append`.
