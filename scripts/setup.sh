@@ -30,6 +30,11 @@ case "$MACHINE" in
         ;;
 esac
 
+if [ ! -f "$KIOSK_APP_LAYER/conf/app.conf" ]; then
+    echo "KIOSK_APP_LAYER=$KIOSK_APP_LAYER: no $KIOSK_APP_LAYER/conf/app.conf in $TOP" >&2
+    return 1
+fi
+
 FIRST_TIME=0
 [ -f "$BUILD_DIR/conf/local.conf" ] || FIRST_TIME=1
 

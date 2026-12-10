@@ -5,4 +5,4 @@ cd "$(dirname "$0")/.."
 export MACHINE=jetson-nano-devkit BUILD_DIR=build/nano
 source scripts/setup.sh
 # shellcheck disable=SC2046
-bitbake $(bitbake-getvar -r kiosk-image --value KIOSK_PACKAGES)
+bitbake $(bitbake-getvar -q -r kiosk-image --value KIOSK_PACKAGES)

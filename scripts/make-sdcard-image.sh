@@ -8,7 +8,7 @@ set -e
 here="$(cd "$(dirname "$0")/../build" && pwd)"
 name=$(export MACHINE=jetson-nano-devkit BUILD_DIR=build/nano
        source "$(dirname "$0")/setup.sh" >/dev/null
-       bitbake-getvar -r kiosk-image --value KIOSK_NAME)
+       bitbake-getvar -q -r kiosk-image --value KIOSK_NAME)
 img="$name-nano-sdcard.img"
 shim="$here/nano/flash-bin"
 mkdir -p "$shim"
