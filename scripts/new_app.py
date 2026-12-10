@@ -5,7 +5,7 @@ Usage: scripts/new-app.sh <name> <git-url-or-local-path> [branch] [--force] [--o
 The product is cloned into build/apps/<name>. If it meets the kiosk contract,
 meta-<name>/ gets layer.conf, app.conf, the recipe and its crate list.
 Exit 0: layer written. 1: contract not met (nothing written).
-2: usage or fetch error. 3: meta-<name>/ exists and no --force.
+2: usage, fetch or input error. 3: meta-<name>/ exists and no --force.
 """
 import argparse
 import hashlib
@@ -47,10 +47,10 @@ class Product:
     wgpu: str | None
     default_features: list[str]
     git_deps: list[str]
-    version: str = "0.0.0"
-    summary: str = ""
-    license: str | None = None
-    repo: str = ""
+    version: str
+    summary: str
+    license: str | None
+    repo: str
 
 
 def load_toml(path: Path) -> dict:
@@ -88,9 +88,8 @@ def resolve_dep(dep: str | dict | None, ws_deps: dict, name: str) -> dict:
 
 def package_field(app: dict, ws_package: dict, key: str) -> str | None:
     value = app.get("package", {}).get(key)
-    if isinstance(value, dict):
-        value = ws_package.get(key)
-    return value if value is not None else ws_package.get(key)
+    # Absent, or {workspace = true}: the workspace's value
+    return ws_package.get(key) if value is None or isinstance(value, dict) else value
 
 
 def lock_versions(lock: dict, name: str) -> str | None:
@@ -246,21 +245,24 @@ def fetch(src: str, branch: str, dest: Path) -> str:
     return git("rev-parse", "HEAD", cwd=dest)
 
 
+def github_repo(src: str) -> str | None:
+    """owner/repo of a GitHub URL, else None."""
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", src)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
 def src_uri(src: str, clone: Path, branch: str) -> str:
     if not is_remote(src):
         return f"git://{clone};protocol=file;branch={branch};name=app"
-    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", src)
-    if m:
-        return f"git://github.com/{m.group(1)}/{m.group(2)}.git;protocol=https;branch={branch};name=app"
+    if repo := github_repo(src):
+        return f"git://github.com/{repo}.git;protocol=https;branch={branch};name=app"
     host_path = re.sub(r"^[a-z+]+://", "", src)
     return f"git://{host_path};protocol=https;branch={branch};name=app"
 
 
 def homepage(src: str, p: Product) -> str:
-    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$", src)
-    if m:
-        return f"https://github.com/{m.group(1)}/{m.group(2)}"
-    return f"https://github.com/{p.repo}" if p.repo else ""
+    repo = github_repo(src) or p.repo
+    return f"https://github.com/{repo}" if repo else ""
 
 
 def license_file(clone: Path, rev: str) -> tuple[str, bytes]:
@@ -302,14 +304,14 @@ def git_dep_lines(git_deps: list[str]) -> list[str]:
     return lines
 
 
-def extra_lines(yocto: list[str], build: list[str], unknown: list[str], git_deps: list[str]) -> str:
+def extra_lines(runtime: list[str], build: list[str], unknown: list[str], git_deps: list[str]) -> str:
     lines = []
     if build:
         lines += ["", "# Libraries the app links at build time (scripts/deb-to-yocto.map)",
                   f'DEPENDS:append = " {" ".join(build)}"']
-    if yocto:
+    if runtime:
         lines += ["", "# Runtime libraries from the app's system-deps.apt (scripts/deb-to-yocto.map)",
-                  f'RDEPENDS:${{PN}}:append = " {" ".join(yocto)}"']
+                  f'RDEPENDS:${{PN}}:append = " {" ".join(runtime)}"']
     if unknown:
         lines += ["", "# Debian packages not in scripts/deb-to-yocto.map; add their Yocto",
                   f"# packages to RDEPENDS:${{PN}}:append: {' '.join(unknown)}"]
@@ -376,7 +378,7 @@ def generate(args: argparse.Namespace, layer: Path) -> int:
             print(f"  - {msg}", file=sys.stderr)
         return 1
     lic_name, lic_text = license_file(clone, rev)
-    yocto, build, unknown = map_deps(product.apt_deps, load_map(MAP_FILE))
+    runtime, build, unknown = map_deps(product.apt_deps, load_map(MAP_FILE))
     page = homepage(src, product)
     values = {
         "NAME": args.name,
@@ -391,7 +393,7 @@ def generate(args: argparse.Namespace, layer: Path) -> int:
         "BUILDKIT_TAG": product.buildkit_tag,
         "BUILDKIT_SRCREV": buildkit_srcrev(product.buildkit_tag),
         "VERSION": product.version,
-        "EXTRA": extra_lines(yocto, build, unknown, product.git_deps),
+        "EXTRA": extra_lines(runtime, build, unknown, product.git_deps),
     }
     files = {t.removesuffix(".in"): render(t, values) for t in ("layer.conf.in", "app.conf.in", "recipe.bb.in")}
     write_layer(layer, args.name, files, crates_inc(clone, args.name))
