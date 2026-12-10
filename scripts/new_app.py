@@ -357,11 +357,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     return args
 
 
-def print_next(name: str) -> None:
+def layer_arg(layer: Path) -> str:
+    """KIOSK_APP_LAYER for the layer: relative to the project root if it is inside it."""
+    return str(layer.relative_to(TOP)) if layer.is_relative_to(TOP) else str(layer)
+
+
+def print_next(layer: Path) -> None:
     print(KIOSK_REMINDER)
     print(f"""
 Next (in the container, see scripts/run-docker.sh):
-  KIOSK_APP_LAYER=meta-{name} scripts/build-nano.sh   (the layer is fixed when a build directory is first set up)
+  KIOSK_APP_LAYER={layer_arg(layer)} scripts/build-nano.sh   (the layer is fixed when a build directory is first set up)
   scripts/make-sdcard-image.sh""")
 
 
@@ -400,7 +405,7 @@ def generate(args: argparse.Namespace, layer: Path) -> int:
     if unknown:
         print(f"warning: no Yocto name for {' '.join(unknown)}; see the recipe", file=sys.stderr)
     print(f"Wrote {layer}")
-    print_next(args.name)
+    print_next(layer)
     return 0
 
 

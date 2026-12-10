@@ -129,6 +129,10 @@ class MainTest(unittest.TestCase):
         self.assertIn('DEPENDS:append = " udev"', recipe)
         self.assertIn('RDEPENDS:${PN}:append = " libudev"', recipe)
 
+    def test_next_steps_name_the_out_layer(self):
+        self.assertEqual(new_app.layer_arg(new_app.TOP / "meta-x"), "meta-x")
+        self.assertEqual(new_app.layer_arg(self.out / "meta-x"), str(self.out / "meta-x"))
+
     def test_malformed_map_exits_2(self):
         bad_map = self.tmp / "bad.map"
         bad_map.write_text("libudev1\n")
