@@ -7,3 +7,4 @@ Bowlingbox_R/
 .cargo/
 .cargo-linker-*
 meta-bowlingbox/recipes-apps/bowlingbox/files/bowlingbox
+__pycache__/

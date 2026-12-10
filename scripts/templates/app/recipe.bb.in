@@ -1,0 +1,20 @@
+SUMMARY = "@SUMMARY@"
+@HOMEPAGE@LICENSE = "@LICENSE@"
+LIC_FILES_CHKSUM = "file://@LICENSE_FILE@;md5=@LICENSE_MD5@"
+
+# Built from source with Rust 1.92 from meta-lts-mixins (kirkstone/rust);
+# the buildkit-rust-app class adds buildkit and the shared build settings.
+SRC_URI = "@SRC_URI@"
+SRCREV_app = "@SRCREV@"
+
+BUILDKIT_MAIN_APP = "@MAIN_APP@"
+# Tag @BUILDKIT_TAG@, as pinned in the app's Cargo.toml
+BUILDKIT_RUST_SRCREV = "@BUILDKIT_SRCREV@"
+
+PV = "@VERSION@+git${SRCPV}"
+
+inherit buildkit-rust-app
+@EXTRA@
+# The crates.io dependencies from Cargo.lock. Regenerate after Cargo.lock
+# changes: scripts/update-crates.py (see the script for usage).
+require ${BPN}-crates.inc
