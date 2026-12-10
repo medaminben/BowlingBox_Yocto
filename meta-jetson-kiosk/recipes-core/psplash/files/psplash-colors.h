@@ -1,4 +1,4 @@
-/* BowlingBox: black screen, orange bar (the "BOX" of the logo) */
+/* Kiosk splash: black screen, orange bar */
 #ifndef _HAVE_PSPLASH_COLORS_H
 #define _HAVE_PSPLASH_COLORS_H
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Keeps the boot splash on screen for $1 seconds from now, filling its bar
-# evenly, then closes it. The kiosk waits for this before starting the game.
+# evenly, then closes it. The kiosk waits for this before starting the app.
 total=${1:-15}
 # /proc/uptime has two decimals: "12.34 ..." -> 1234 hundredths of a second
 now() { sed 's/ .*//; s/\.//' /proc/uptime; }

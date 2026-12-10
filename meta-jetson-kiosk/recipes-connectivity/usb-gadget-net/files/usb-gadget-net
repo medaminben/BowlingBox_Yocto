@@ -3,7 +3,9 @@
 # plugged into. systemd-networkd gives the board 192.168.55.1 and the PC
 # 192.168.55.100 (70-usb0.network).
 set -e
-G=/sys/kernel/config/usb_gadget/bowlingbox
+G=/sys/kernel/config/usb_gadget/kiosk
+# The product name the PC shows: the app's KIOSK_NAME
+NAME=$(sed -n 's/^KIOSK_NAME=//p' /etc/default/kiosk 2>/dev/null || true)
 [ -e $G/UDC ] && [ -n "$(cat $G/UDC)" ] && exit 0
 mountpoint -q /sys/kernel/config || mount -t configfs none /sys/kernel/config
 
@@ -12,7 +14,7 @@ cd $G
 echo 0x1d6b > idVendor  # Linux Foundation
 echo 0x0104 > idProduct # Multifunction Composite Gadget
 mkdir -p strings/0x409
-echo BowlingBox > strings/0x409/product
+echo "${NAME:-kiosk}" > strings/0x409/product
 mkdir -p configs/c.1/strings/0x409
 echo NCM > configs/c.1/strings/0x409/configuration
 mkdir -p functions/ncm.usb0

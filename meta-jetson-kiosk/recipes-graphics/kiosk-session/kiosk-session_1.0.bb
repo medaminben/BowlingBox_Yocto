@@ -16,15 +16,17 @@ REQUIRED_DISTRO_FEATURES = "x11 systemd"
 SYSTEMD_SERVICE:${PN} = "kiosk.service"
 SYSTEMD_AUTO_ENABLE = "enable"
 
-# The program the kiosk launches (set in local.conf to switch apps)
-KIOSK_APP ?= "/usr/bin/bowlingbox"
+# The app's name, the first line of /etc/default/kiosk
+KIOSK_NAME ?= "kiosk"
+# The program the kiosk launches; the app layer's conf/app.conf sets it
+KIOSK_APP ?= ""
 # Its command-line arguments, split on spaces by kiosk-start
-KIOSK_ARGS ?= "--kiosk"
+KIOSK_ARGS ?= ""
 
 # Extra environment for the app, one VAR=value per word
 KIOSK_ENV ?= ""
 # QEMU has no real GPU: draw with Mesa in software via OpenGL
-KIOSK_ENV:append:qemuall = " WGPU_BACKEND=gl BOWLINGBOX_RENDER=basic"
+KIOSK_ENV:append:qemuall = " WGPU_BACKEND=gl"
 # wgpu's indirect-call validation shaders fail on Mesa's softpipe, and the
 # device request then ends in "Device(Lost)"; turn that validation off
 KIOSK_ENV:append:qemuall = " WGPU_VALIDATION_INDIRECT_CALL=0"
@@ -37,7 +39,8 @@ do_install() {
     install -Dm0755 ${S}/kiosk-start ${D}${bindir}/kiosk-start
 
     install -d ${D}${sysconfdir}/default
-    echo "KIOSK_APP=${KIOSK_APP}" > ${D}${sysconfdir}/default/kiosk
+    echo "KIOSK_NAME=${KIOSK_NAME}" > ${D}${sysconfdir}/default/kiosk
+    echo "KIOSK_APP=${KIOSK_APP}" >> ${D}${sysconfdir}/default/kiosk
     echo "KIOSK_ARGS=\"${KIOSK_ARGS}\"" >> ${D}${sysconfdir}/default/kiosk
     for kv in ${KIOSK_ENV}; do
         echo "$kv" >> ${D}${sysconfdir}/default/kiosk
@@ -67,7 +70,7 @@ RDEPENDS:${PN} = " \
 # Mesa OpenGL ES / EGL libraries for the QEMU software renderer
 RDEPENDS:${PN}:append:qemuall = " libegl-mesa libgles2-mesa mesa-megadriver"
 
-# fbdev has no RandR outputs, so the game cannot learn the screen size; X picks
+# fbdev has no RandR outputs, so the app cannot learn the screen size; X picks
 # modesetting first when it is installed. 20-qemu-noaccel.conf turns its glamor
 # off: on softpipe it makes X's own drawing very slow.
 RDEPENDS:${PN}:append:qemuall = " xf86-video-modesetting"

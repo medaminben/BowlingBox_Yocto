@@ -21,16 +21,12 @@ DISTRO_FEATURES:remove = "wayland ptest pulseaudio bluetooth nfc 3g pcmcia"
 DISTRO_FEATURES:remove:qemuall = "vulkan"
 
 # --- Which app the kiosk runs ---------------------------------------
-# Step 1: prove the boot -> X -> autostart chain with a demo app.
-KIOSK_PACKAGES = "mesa-demos"
-KIOSK_APP = "/usr/bin/glxgears"
-KIOSK_ARGS = ""
-
-# Step 2: to run the game (built from source), comment the three lines above
-# and uncomment these (these are also the defaults):
-#KIOSK_PACKAGES = "bowlingbox"
-#KIOSK_APP = "/usr/bin/bowlingbox"
-#KIOSK_ARGS = "--kiosk"
+# The app layer's conf/app.conf sets it (setup.sh adds "require
+# conf/app.conf" above). Demo instead of the app, to prove the
+# boot -> X -> autostart chain: uncomment these three lines.
+#KIOSK_PACKAGES = "mesa-demos"
+#KIOSK_APP = "/usr/bin/glxgears"
+#KIOSK_ARGS = ""
 
 # Jetson: hide kernel messages on the screen, so the boot shows the splash
 # (they stay in the kernel log: `dmesg` shows them all). Set in extlinux.conf

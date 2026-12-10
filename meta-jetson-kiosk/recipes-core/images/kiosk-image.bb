@@ -4,9 +4,10 @@ LICENSE = "MIT"
 inherit core-image features_check
 REQUIRED_DISTRO_FEATURES = "x11 systemd"
 
-# Which app the kiosk runs, and which package provides it.
-# Override both in local.conf (see conf-templates/local.conf.append).
-KIOSK_PACKAGES ?= "bowlingbox"
+# The packages that provide the app; set by the app layer's conf/app.conf
+KIOSK_PACKAGES ?= ""
+# Names the SD card image (scripts/make-sdcard-image.sh)
+KIOSK_NAME ?= "kiosk"
 
 IMAGE_INSTALL = " \
     packagegroup-core-boot \
@@ -14,7 +15,7 @@ IMAGE_INSTALL = " \
     ${KIOSK_PACKAGES} \
 "
 
-# Jetson: the game's splash with a progress bar while systemd starts
+# Jetson: the splash picture with a progress bar while systemd starts
 # (psplash; the look is set in recipes-core/psplash)
 IMAGE_FEATURES:append:tegra = " splash"
 # poky picks psplash only for machines with "screen" in MACHINE_FEATURES,
