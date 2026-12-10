@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph PC["PC, Docker container"]
+        Y["Yocto build<br/>poky, meta-tegra, meta-bowlingbox"] --> I["SD card image"]
+    end
+    subgraph Nano["Jetson Nano"]
+        B["Boot: NVIDIA logo, splash 5 s"] --> G["Bowlingbox, fullscreen"]
+    end
+    I -- "write and verify the card" --> B
+    PC -.->|"SSH over USB, development"| G

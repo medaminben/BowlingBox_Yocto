@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph PC
+        E["USB adapter<br/>192.168.55.100"]
+    end
+    subgraph Nano["Jetson Nano"]
+        U["usb0<br/>192.168.55.1"]
+        D["SSH, root"]
+        R["Ethernet, DHCP"]
+    end
+    E ---|"micro-USB cable"| U
+    U --> D
+    R --> D

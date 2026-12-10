@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph PC
+        E["enx02b0b0000002<br/>192.168.55.100 by DHCP"]
+        T["ssh root@192.168.55.1"]
+    end
+    subgraph Nano["Jetson Nano"]
+        U["usb0, CDC NCM gadget<br/>192.168.55.1, DHCP server"]
+        D["dropbear on port 22<br/>root without password"]
+        N["Ethernet<br/>address from the router"]
+    end
+    E ---|"micro-USB cable"| U
+    T --> D

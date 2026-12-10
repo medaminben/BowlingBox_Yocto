@@ -1,0 +1,10 @@
+flowchart TD
+    A{"HDMI signal?"} -- no --> Q["Flash QSPI"]
+    A -- yes --> B{"Splash shown?"}
+    B -- no --> B1["Check splash-hold.service<br/>and quiet in extlinux.conf"]
+    B -- yes --> C{"Game on screen?"}
+    C -- no --> J["journalctl -u kiosk -b"]
+    J --> J1["cannot open shared object file<br/>add the library to RDEPENDS"]
+    J --> J2["RequestAdapterError, GL<br/>set WGPU_BACKEND=vulkan"]
+    J --> J3["cpal panic<br/>fix asound.conf or update the game"]
+    C -- yes --> OK["Booting works"]

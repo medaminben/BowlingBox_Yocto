@@ -1,0 +1,10 @@
+flowchart BT
+    poky["poky, kirkstone<br/>OpenEmbedded core, BitBake, X.Org, psplash"]
+    tegra["meta-tegra, kirkstone-l4t-r32.7.x<br/>Nano machine, kernel 4.9, NVIDIA drivers, flash tools"]
+    rust["meta-lts-mixins, kirkstone/rust<br/>Rust 1.92, cargo class"]
+    bbox["meta-bowlingbox<br/>image, kiosk, game, splash, sound, development access"]
+    tegra --> poky
+    rust --> poky
+    bbox --> tegra
+    bbox --> rust
+    bbox --> poky

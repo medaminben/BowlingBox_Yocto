@@ -1,0 +1,4 @@
+flowchart LR
+    P["Power on"] --> L["NVIDIA logo"] --> S["Bowlingbox splash<br/>orange bar fills for 5 s"] --> G["Game, fullscreen"]
+    G -- "Esc" --> D["Shut down, restart or cancel"]
+    D -- "Esc" --> G

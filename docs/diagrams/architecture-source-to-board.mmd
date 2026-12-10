@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph PC["Your PC"]
+        subgraph C["Container crops/poky:ubuntu-22.04"]
+            L["layers<br/>poky, meta-tegra, meta-lts-mixins, meta-bowlingbox"] --> BB["bitbake bowlingbox-image"]
+            BB --> TF["tegraflash archive<br/>root filesystem, bootloaders, flash scripts"]
+            TF --> SD["make-sdcard-image.sh<br/>bowlingbox-nano-sdcard.img"]
+            TF --> QF["doflash.sh --spi-only"]
+            G["build-game.sh"] --> BIN["game binary"]
+        end
+        SD --> DD["dd, then cmp<br/>outside the container"]
+    end
+    subgraph Nano["Jetson Nano B01"]
+        QSPI["QSPI flash<br/>bootloaders, logo"]
+        CARD["microSD card<br/>kernel, root filesystem"]
+    end
+    QF -- "USB, recovery mode, once" --> QSPI
+    DD --> CARD
+    BIN -- "SSH over the USB cable" --> CARD

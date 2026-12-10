@@ -1,87 +1,104 @@
-# bowlingbox-os
+# BowlingBox Yocto
 
-A minimal Yocto (Kirkstone) image that boots straight into one fullscreen
-app: first a demo (`glxgears`), then the Bowlingbox game. Tested here in QEMU
-(`qemuarm64`); the Jetson Nano build comes later with the same layer.
+<p align="center">
+  <img src="docs/images/bowlingbox-banner.png" alt="BowlingBox: a dedicated bowling game unit, powered by NVIDIA Jetson Nano and Yocto" width="720">
+</p>
 
-No Ubuntu on the target. Ubuntu 22.04 only runs inside the Docker container
-on your PC, as the build machine.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#documentation">Docs</a>
+</p>
 
-```
-run-docker.sh         opens a shell in the build container (crops/poky:ubuntu-22.04)
-setup.sh              clones poky (kirkstone), creates build-qemu/, adds the layer
-build-game.sh         cross-compiles the game with the image SDK (step 2)
-conf-templates/       settings appended to build-qemu/conf/local.conf
-meta-bowlingbox/      your layer
-  recipes-core/images/bowlingbox-image.bb       the minimal image
-  recipes-graphics/kiosk-session/               systemd service: X + one app
-  recipes-apps/bowlingbox/                      the game (prebuilt binary)
-  recipes-graphics/libxkbcommon/                small fix so the game's
-                                                keyboard library can be installed
-```
+A minimal Linux, built with Yocto Kirkstone, that boots a Jetson Nano Developer Kit straight into
+the Bowlingbox game. Power on, a splash with a progress bar for 5 seconds, then the game
+fullscreen. There is no login or desktop, and no Ubuntu on the device. Ubuntu 22.04 runs only
+inside the Docker container on your PC, as the build machine.
 
-## What's in the image
+The same layer builds a `qemuarm64` image, to test the boot chain without the board.
 
-`packagegroup-core-boot` (kernel, systemd, shell) + X server + `xinit` +
-the app. No desktop, no window manager, no package manager, no SSH.
+![How a PC in a Docker container builds the SD card image that the Jetson Nano boots](docs/images/diagrams/readme-overview.svg)
+<sub>[source](docs/diagrams/readme-overview.mmd)</sub>
 
-## Step 1: boot the minimal image into a demo app
+## Status
+
+Runs on a Jetson Nano B01:
+
+- The game draws with Vulkan on the Nano's GPU, with sound over HDMI.
+- Esc in the game asks to shut down or restart the board.
+- Development images take updates over the micro-USB cable by SSH, without a new card.
+
+Open: a final image without development access, a read-only root filesystem, a boot time
+measurement, and a 5 V 4 A barrel-jack supply for the board. The commit log tells how each part
+came about.
+
+## Quick start
 
 On your PC (Linux, or WSL2 on Windows), in this folder:
 
 ```
-./run-docker.sh
+scripts/run-docker.sh
 ```
 
-Inside the container:
+Inside the container, the Jetson Nano image:
 
 ```
-source ./setup.sh
-bitbake bowlingbox-image          # first build takes hours
-runqemu qemuarm64 slirp publicvnc
+MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh
+bitbake bowlingbox-image          # the first build takes hours
 ```
 
-Connect a VNC viewer to `localhost:5900`. You should see spinning gears
-without logging in. That proves boot -> systemd -> X -> autostart works.
+In `build/nano/conf/local.conf`, switch the kiosk from the `glxgears` demo to the game first:
+comment the three `glxgears` lines and uncomment the three `bowlingbox` lines.
+`scripts/build-nano.sh` does this for you.
 
-- `slirp`: user-mode networking, no sudo needed inside the container.
-- QEMU emulates ARM on your x86 PC with software 3D, so it is slow.
+Then flash the bootloader once, make the SD card image, and write it:
+[Flashing](docs/manual/content/en/flashing.md).
 
-## Step 2: the real game
+The QEMU image instead:
 
-1. Add the game's sound library headers to the SDK. In
-   `build-qemu/conf/local.conf` add:
-   ```
-   TOOLCHAIN_TARGET_TASK:append = " alsa-lib-dev libx11-dev"
-   ```
-2. Build the SDK and the game binary:
-   ```
-   bitbake bowlingbox-image -c populate_sdk
-   cd .. && ./build-game.sh
-   ```
-3. In `build-qemu/conf/local.conf`, switch the kiosk to the game (comment the
-   `glxgears` lines, uncomment the `bowlingbox` lines), then:
-   ```
-   cd build-qemu
-   bitbake bowlingbox-image
-   runqemu qemuarm64 slirp publicvnc
-   ```
+```
+source scripts/setup.sh
+bitbake bowlingbox-image
+runqemu qemuarm64 slirp publicvnc     # screen: VNC viewer on localhost:5900
+```
 
-In QEMU the service sets `WGPU_BACKEND=gl` and `BOWLINGBOX_RENDER=basic`
-(software OpenGL, no shadows or bloom). On the Nano these are not set.
+## Layout
 
-## Known gaps
+```
+scripts/                  run-docker.sh: opens a shell in the build container (crops/poky:ubuntu-22.04)
+                          setup.sh: clones poky, meta-lts-mixins (and meta-tegra for the Nano),
+                            creates build/qemu/ or build/nano/, adds the layers
+                          build-nano.sh, build-game.sh, make-sdcard-image.sh, run-qemu.sh, ...
+                          and update-crates.py (the game's crate list from its Cargo.lock)
+conf-templates/           settings appended to build/<qemu|nano>/conf/local.conf
+meta-bowlingbox/          the layer
+  recipes-core/images/            the image
+  recipes-graphics/kiosk-session/ systemd service: X + one app; the Nano's sound config
+  recipes-apps/bowlingbox/        the game, built from source with Rust 1.92
+  recipes-core/psplash/           the boot splash and its timed hold
+  recipes-connectivity/usb-gadget-net/  development: network over the USB cable
+  recipes-graphics/libxkbcommon/  makes the keyboard library's packages installable
+docs/                     architecture, manual
+```
 
-- The game opens a 960x640 window, not fullscreen. Add fullscreen to its
-  window settings (`ViewportBuilder::with_fullscreen(true)`).
-- Check `bowlingbox --help` for a way to skip the menu; add a flag if none.
-- `build-game.sh` is untested.
-- Jetson Nano build: add meta-tegra (`kirkstone-l4t-r32.7.x`), a
-  `build-nano/` with `MACHINE = "jetson-nano-devkit"`, and revisit the
-  `DISTRO_FEATURES:remove` line (the NVIDIA stack may need `vulkan`).
+## What's in the image
 
-## Debugging inside QEMU
+`packagegroup-core-boot` (kernel, systemd, shell), X server, `xinit`, the game and its kiosk
+service. On the Nano: NVIDIA's X and Vulkan drivers, psplash, and an ALSA configuration for HDMI.
+Development images add a USB network adapter, the dropbear SSH server and `alsa-utils`, and let
+root log in with no password; remove these before a final image
+([Configuration](docs/manual/content/en/configuration.md#dev)).
 
-The `debug-tweaks` setting lets you log in as `root` with no password on the
-serial console. `journalctl -u kiosk` shows why the app didn't start.
-Remove `debug-tweaks` before a final image.
+## Documentation
+
+| Doc | Topic |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Layers, image contents, boot chain, sound path, development network |
+| [Manual](docs/manual/content/en/index.md) | Building, flashing, configuration, development, troubleshooting |
+| [Changelog](CHANGELOG.md) | What the image contains |
+| [Docs index](docs/README.md) | Every document, by audience |
+
+The early commits rebuild the project's milestones for reading; only the latest tree has been built.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The game has its own license (MIT) in its repository.

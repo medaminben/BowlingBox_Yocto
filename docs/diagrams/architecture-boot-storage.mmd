@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph QSPI["QSPI flash on the module"]
+        N1["nvtboot, cboot"] --> DT["device tree<br/>KERNEL_ARGS would go here"]
+        N1 --> LOGO["BMP partition<br/>NVIDIA logo"]
+        N1 --> UB["U-Boot 2022.01<br/>LNX partition"]
+    end
+    subgraph CARD["microSD card, partition APP"]
+        EX["/boot/extlinux/extlinux.conf<br/>APPEND ... quiet"]
+        K["kernel 4.9.337-l4t-r32.7.6"]
+        RFS["root filesystem<br/>systemd, X, game"]
+    end
+    UB --> EX --> K --> RFS

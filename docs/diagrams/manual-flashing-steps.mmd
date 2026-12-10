@@ -1,0 +1,8 @@
+flowchart TD
+    A["Unpack the tegraflash archive"] --> Q{"Board flashed with<br/>L4T R32.7.6 before?"}
+    Q -- no --> F["Recovery mode, doflash.sh --spi-only"] --> I
+    Q -- yes --> I["make-sdcard-image.sh"]
+    I --> W["dd to the card, then cmp"]
+    W --> V{"IDENTICAL?"}
+    V -- no --> X["Check the reader and the card"] --> W
+    V -- yes --> B["Card in the Nano, power on"]

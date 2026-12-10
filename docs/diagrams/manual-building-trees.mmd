@@ -1,0 +1,7 @@
+flowchart LR
+    S["setup.sh"] --> Q["build/qemu<br/>MACHINE qemuarm64"]
+    S --> N["build/nano<br/>MACHINE jetson-nano-devkit"]
+    Q --> SH[("build/downloads<br/>build/sstate-cache")]
+    N --> SH
+    Q --> QI["QEMU image<br/>runqemu"]
+    N --> NI["tegraflash archive<br/>then the SD card image"]

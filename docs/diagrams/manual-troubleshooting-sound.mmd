@@ -1,0 +1,7 @@
+flowchart TD
+    A{"sound disabled in the kiosk log?"} -- "device not available" --> A1["asound.conf must route default to hw:tegrahda,3"]
+    A -- "ALSA is not available" --> A2["Error in asound.conf<br/>run speaker-test to see the line"]
+    A -- no --> B{"Crackling or static?"}
+    B -- "in every theme" --> B1["buffer_size in hw_params is small<br/>use dmix with 4096"]
+    B -- "only outdoor" --> B2["Game older than 44174dd"]
+    B -- no --> C["Check the screen volume and M for mute"]

@@ -1,0 +1,6 @@
+flowchart LR
+    T["conf-templates/<br/>local.conf.append"] -- "setup.sh, once" --> L["build/.../conf/local.conf"]
+    L --> R1["kiosk-session recipe"] --> F1["/etc/default/kiosk<br/>/etc/asound.conf"]
+    L --> R2["psplash bbappend"] --> F2["splash-hold.service"]
+    L --> R3["meta-tegra"] --> F3["extlinux.conf"]
+    L --> R4["image recipe"] --> F4["packages in the image"]

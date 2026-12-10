@@ -1,0 +1,4 @@
+flowchart LR
+    G["Game<br/>kira mixer, f32"] --> C["cpal"] --> D["ALSA default"]
+    D --> P["plug<br/>format and rate"] --> M["dmix hdmi_buffered<br/>48 kHz, period 1024, buffer 4096"] --> H["hw:tegrahda,3<br/>HDMI"] --> S["Screen speakers"]
+    C -.->|"no host opens"| Q["Silent output<br/>prints sound disabled"]

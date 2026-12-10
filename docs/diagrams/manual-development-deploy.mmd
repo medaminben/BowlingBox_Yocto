@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant PC
+    participant N as Nano
+    PC->>N: systemctl stop kiosk
+    PC->>N: keep bowlingbox.orig, send bowlingbox.new
+    PC->>N: chmod, mv, sync
+    PC->>N: systemctl start kiosk
+    N-->>PC: the game restarts with the new binary
