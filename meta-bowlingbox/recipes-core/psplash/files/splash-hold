@@ -1,0 +1,15 @@
+#!/bin/sh
+# Keeps the boot splash on screen for $1 seconds from now, filling its bar
+# evenly, then closes it. The kiosk waits for this before starting the game.
+total=${1:-15}
+# /proc/uptime has two decimals: "12.34 ..." -> 1234 hundredths of a second
+now() { sed 's/ .*//; s/\.//' /proc/uptime; }
+start=$(now)
+end=$((start + total * 100))
+while [ "$(now)" -lt "$end" ]; do
+    psplash-write "PROGRESS $((($(now) - start) / total))"
+    sleep 0.2 2>/dev/null || sleep 1
+done
+psplash-write "PROGRESS 100"
+psplash-write QUIT
+exit 0

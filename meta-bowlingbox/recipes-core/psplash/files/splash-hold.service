@@ -1,0 +1,14 @@
+[Unit]
+Description=Hold the boot splash before the kiosk starts
+DefaultDependencies=no
+After=psplash-start.service
+Requires=psplash-start.service
+RequiresMountsFor=/run
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/splash-hold @SPLASH_HOLD_SECONDS@
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

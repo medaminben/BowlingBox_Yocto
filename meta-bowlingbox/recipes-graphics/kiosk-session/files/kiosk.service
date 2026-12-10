@@ -1,6 +1,7 @@
 [Unit]
 Description=Kiosk: start one fullscreen app
-After=systemd-user-sessions.service sound.target
+# splash-hold.service keeps the boot splash up first (Jetson image only)
+After=systemd-user-sessions.service sound.target splash-hold.service
 Conflicts=getty@tty1.service
 
 [Service]

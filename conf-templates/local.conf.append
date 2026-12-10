@@ -32,6 +32,11 @@ KIOSK_ARGS = ""
 #KIOSK_APP = "/usr/bin/bowlingbox"
 #KIOSK_ARGS = "--kiosk"
 
+# Jetson: hide kernel messages on the screen, so the boot shows the splash
+# (they stay in the kernel log: `dmesg` shows them all). Set in extlinux.conf
+# on the SD card: KERNEL_ARGS would go into the device tree in QSPI flash.
+UBOOT_EXTLINUX_KERNEL_ARGS:append:tegra = " quiet"
+
 # While developing: root login with no password on the serial console.
 # Remove before making a final image.
 EXTRA_IMAGE_FEATURES ?= "debug-tweaks"

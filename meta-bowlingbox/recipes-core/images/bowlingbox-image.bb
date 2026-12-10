@@ -14,6 +14,13 @@ IMAGE_INSTALL = " \
     ${KIOSK_PACKAGES} \
 "
 
+# Jetson: the game's splash with a progress bar while systemd starts
+# (psplash; the look is set in recipes-core/psplash)
+IMAGE_FEATURES:append:tegra = " splash"
+# poky picks psplash only for machines with "screen" in MACHINE_FEATURES,
+# which the Jetson machines leave out
+SPLASH:tegra = "psplash"
+
 IMAGE_LINGUAS = ""
 
 # Extra space for logs etc. (in KiB)
