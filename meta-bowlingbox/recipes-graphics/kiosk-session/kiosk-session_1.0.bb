@@ -27,6 +27,8 @@ KIOSK_ENV:append:qemuall = " WGPU_BACKEND=gl BOWLINGBOX_RENDER=basic"
 # wgpu's indirect-call validation shaders fail on Mesa's softpipe, and the
 # device request then ends in "Device(Lost)"; turn that validation off
 KIOSK_ENV:append:qemuall = " WGPU_VALIDATION_INDIRECT_CALL=0"
+# Jetson: draw with NVIDIA's OpenGL ES through libglvnd
+KIOSK_ENV:append:tegra = " WGPU_BACKEND=gl"
 
 do_install() {
     install -Dm0644 ${S}/kiosk.service ${D}${systemd_system_unitdir}/kiosk.service
@@ -63,3 +65,6 @@ RDEPENDS:${PN}:append:qemuall = " libegl-mesa libgles2-mesa mesa-megadriver"
 # modesetting first when it is installed. 20-qemu-noaccel.conf turns its glamor
 # off: on softpipe it makes X's own drawing very slow.
 RDEPENDS:${PN}:append:qemuall = " xf86-video-modesetting"
+
+# Jetson: draw with NVIDIA's OpenGL ES through libglvnd
+RDEPENDS:${PN}:append:tegra = " libglvnd"

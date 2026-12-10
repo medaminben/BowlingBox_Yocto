@@ -3,6 +3,11 @@
 
 MACHINE ?= "qemuarm64"
 
+# Shared by build/qemu and build/nano, so the second build reuses the first
+# one's downloads and native tools (Rust, LLVM)
+DL_DIR ?= "${TOPDIR}/../downloads"
+SSTATE_DIR ?= "${TOPDIR}/../sstate-cache"
+
 # systemd is needed for the kiosk autostart service
 INIT_MANAGER = "systemd"
 
