@@ -1,4 +1,4 @@
-flowchart LR
+flowchart TB
     subgraph QSPI["QSPI flash on the module"]
         N1["nvtboot, cboot"] --> DT["device tree<br/>KERNEL_ARGS would go here"]
         N1 --> LOGO["BMP partition<br/>NVIDIA logo"]

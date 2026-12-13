@@ -1,23 +1,10 @@
-sequenceDiagram
-    participant B as Bootloaders in QSPI
-    participant U as U-Boot
-    participant K as Kernel
-    participant S as systemd
-    participant P as psplash
-    participant H as splash-hold
-    participant X as kiosk.service
-    participant G as Game
-    B->>B: show the NVIDIA logo
-    B->>U: start
-    U->>U: read extlinux.conf on the card
-    U->>K: boot with quiet, root on mmcblk0p1
-    K->>S: start
-    S->>P: psplash-start.service shows the picture
-    S->>H: splash-hold.service
-    loop every 0.2 s for 5 s
-        H->>P: PROGRESS n
-    end
-    H->>P: QUIT
-    S->>X: start after splash-hold and sound.target
-    X->>G: xinit bowlingbox --kiosk on vt1
-    Note over X,G: Restart=always, 2 s after any exit
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart TB
+    B["Bootloaders in QSPI<br/>show the NVIDIA logo"] --> U["U-Boot<br/>reads extlinux.conf on the card"]
+    U -- "quiet, root on mmcblk0p1" --> K["Kernel"]
+    K --> S["systemd"]
+    S --> P["psplash-start.service<br/>shows the picture"]
+    P --> H["splash-hold.service<br/>fills the bar every 0.2 s for 5 s,<br/>then closes the splash"]
+    H -- "after splash-hold and sound.target" --> X["kiosk.service"]
+    X --> G["xinit bowlingbox --kiosk on vt1"]
+    G -. "any exit: Restart=always, after 2 s" .-> X

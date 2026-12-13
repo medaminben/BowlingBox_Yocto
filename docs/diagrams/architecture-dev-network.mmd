@@ -1,4 +1,4 @@
-flowchart LR
+flowchart TB
     subgraph PC
         E["enx02b0b0000002<br/>192.168.55.100 by DHCP"]
         T["ssh root@192.168.55.1"]
@@ -10,3 +10,4 @@ flowchart LR
     end
     E ---|"micro-USB cable"| U
     T --> D
+    D ~~~ N

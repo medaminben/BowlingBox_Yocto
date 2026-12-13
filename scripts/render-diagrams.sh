@@ -10,6 +10,7 @@ SRC="$ROOT/docs/diagrams"
 OUT="$ROOT/docs/images/diagrams"
 MMDC="$ROOT/build/mermaid/node_modules/.bin/mmdc"
 PUPPETEER="$ROOT/build/mermaid/puppeteer.json"
+CONFIG="$SRC/mermaid-config.json"
 
 check() {
     local bad=0 f name
@@ -42,5 +43,10 @@ mkdir -p "$OUT"
 for f in "$SRC"/*.mmd; do
     [ -e "$f" ] || continue
     name="$(basename "$f" .mmd)"
-    "$MMDC" -p "$PUPPETEER" -i "$f" -o "$OUT/$name.svg" -b white -q
+    "$MMDC" -p "$PUPPETEER" -c "$CONFIG" -i "$f" -o "$OUT/$name.svg" -b white -q
+    # mermaid writes width="100%": in an <img> that stretches the diagram to
+    # the page width. Give it the size of its viewBox instead.
+    read -r w h < <(grep -oE 'viewBox="[^"]*"' "$OUT/$name.svg" | head -1 |
+                    awk -F'[" ]' '{printf "%d %d\n", $4 + 0.5, $5 + 0.5}')
+    sed -i "0,/ width=\"100%\"/s// width=\"$w\" height=\"$h\"/" "$OUT/$name.svg"
 done

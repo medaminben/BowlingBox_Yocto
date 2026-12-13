@@ -1,4 +1,4 @@
-flowchart LR
+flowchart TB
     S["setup.sh"] --> Q["build/qemu<br/>MACHINE qemuarm64"]
     S --> N["build/nano<br/>MACHINE jetson-nano-devkit"]
     Q --> SH[("build/downloads<br/>build/sstate-cache")]
