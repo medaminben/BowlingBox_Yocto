@@ -1,5 +1,5 @@
 #!/bin/bash
-# Boot the Phase 2 image in QEMU inside crops/poky (not part of the kit).
+# Boot the QEMU image, run inside crops/poky.
 # Screen: VNC on port 5900. Serial console: this script's output.
 set -e
 cd "$(dirname "$0")/.."

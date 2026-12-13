@@ -1,5 +1,5 @@
 #!/bin/bash
-# Parse/fetch check of Phase 2, run inside crops/poky (not part of the kit).
+# Parse and fetch check of the QEMU build and the game recipe, run inside crops/poky.
 set -e
 cd "$(dirname "$0")/.."
 export BUILD_DIR=build/qemu

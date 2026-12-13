@@ -73,7 +73,7 @@ For a generated layer, running `new-app.sh` again with `--force` does steps 1 an
 
 ## Checking the result {#check}
 
-- `scripts/check-config.sh` prints the final `DISTRO_FEATURES`, kiosk environment and runtime dependencies of both builds. BowlingBox only: it reads the `bowlingbox` recipe, as do `check-phase2.sh` and `check-postfuncs.sh`.
+- `scripts/check-config.sh` prints the final `DISTRO_FEATURES`, kiosk environment and runtime dependencies of both builds. BowlingBox only: it reads the `bowlingbox` recipe, as do `check-qemu-recipe.sh` and `check-postfuncs.sh`.
 - `bitbake -e kiosk-session | grep ^KIOSK_` shows the final kiosk variables.
 - The image manifest, `build/nano/tmp/deploy/images/jetson-nano-devkit/kiosk-image-jetson-nano-devkit.manifest`, lists every package with its version.
 - `debugfs -R "cat <path>" build/nano/flash/kiosk-image.ext4` reads a file from the built root filesystem without mounting it, once the flash archive is unpacked.

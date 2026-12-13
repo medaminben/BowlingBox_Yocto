@@ -1,5 +1,5 @@
 #!/bin/bash
-# Phase 3 Jetson Nano image build, run inside crops/poky (not part of the kit).
+# Jetson Nano image build in build/nano, run inside crops/poky.
 set -e
 cd "$(dirname "$0")/.."
 export MACHINE=jetson-nano-devkit BUILD_DIR=build/nano

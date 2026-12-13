@@ -1,5 +1,5 @@
 #!/bin/bash
-# Phase 4: SD card image for the Nano, run inside crops/poky (not part of the kit).
+# SD card image for the Nano, run inside crops/poky.
 # Writes build/nano/flash/<KIOSK_NAME>-nano-sdcard.img, KIOSK_NAME as set by
 # the app layer's conf/app.conf. make-sdcard copies the 14 GiB rootfs with
 # plain dd; the dd wrapper adds conv=sparse so the file only takes the space

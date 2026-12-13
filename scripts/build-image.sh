@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full Phase 2 image build, run inside crops/poky (not part of the kit).
+# QEMU image build in build/qemu, run inside crops/poky.
 set -e
 cd "$(dirname "$0")/.."
 export BUILD_DIR=build/qemu
