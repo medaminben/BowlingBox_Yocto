@@ -6,20 +6,17 @@ summary: Every setting in local.conf, and the files the image puts on the board.
 
 ## Where the settings live {#where}
 
-`scripts/setup.sh` writes two things into `build/<qemu|nano>/conf/local.conf` once, when it
-creates the build directory: a `require conf/app.conf` line for the app layer, then
-[`conf-templates/local.conf.append`](../../../../conf-templates/local.conf.append). Change
-settings in that `local.conf`; change the template so new build directories get them too. App
-settings belong in the app layer's `conf/app.conf`.
+`scripts/setup.sh` writes two things into `build/<qemu|nano>/conf/local.conf` once, when it creates the build directory: a `require conf/app.conf` line for the app layer, then [`conf-templates/local.conf.append`](../../../../conf-templates/local.conf.append). Change settings in that `local.conf`; change the template so new build directories get them too. App settings belong in the app layer's `conf/app.conf`.
 
-![How the local.conf template feeds recipes and the files they install](../../../images/diagrams/manual-configuration-flow.svg)
-<sub>[source](../../../diagrams/manual-configuration-flow.mmd)</sub>
+<p align="center">
+  <img src="../../../images/diagrams/manual-configuration-flow.svg" alt="How the local.conf template feeds recipes and the files they install">
+  <br>
+  <sub><a href="../../../diagrams/manual-configuration-flow.mmd">source</a></sub>
+</p>
 
 ## Which app the kiosk runs {#kiosk}
 
-The app layer's `conf/app.conf` sets these; `setup.sh` picks the layer from `KIOSK_APP_LAYER`
-([Selecting the app](add-an-app.md#select)). A setting below the `require` line in `local.conf`
-overrides the app's.
+The app layer's `conf/app.conf` sets these; `setup.sh` picks the layer from `KIOSK_APP_LAYER` ([Selecting the app](add-an-app.md#select)). A setting below the `require` line in `local.conf` overrides the app's.
 
 | Setting | Board default | BowlingBox | Meaning |
 |---|---|---|---|
@@ -30,8 +27,7 @@ overrides the app's.
 | `KIOSK_ENV` | per-machine values | adds `BOWLINGBOX_RENDER=basic` in QEMU | Extra environment, one `VAR=value` per word |
 | `KIOSK_SPLASH` | `splash-default.png` | `splash.png` | The boot splash picture |
 
-To test the boot chain without the app, `local.conf` has three commented lines for the
-`glxgears` demo (`mesa-demos`, `/usr/bin/glxgears`, no arguments). Uncomment them.
+To test the boot chain without the app, `local.conf` has three commented lines for the `glxgears` demo (`mesa-demos`, `/usr/bin/glxgears`, no arguments). Uncomment them.
 
 `KIOSK_ENV` gets these per machine:
 
@@ -47,8 +43,7 @@ To test the boot chain without the app, `local.conf` has three commented lines f
 | `SPLASH_HOLD_SECONDS` | `5` | How long the splash stays up before the app starts (psplash bbappend) |
 | `UBOOT_EXTLINUX_KERNEL_ARGS:append:tegra` | `" quiet"` | Kernel arguments in `extlinux.conf` on the card |
 
-Do not put kernel arguments in `KERNEL_ARGS` on the Nano: meta-tegra writes it into the device
-tree in QSPI, which needs a recovery-mode flash.
+Do not put kernel arguments in `KERNEL_ARGS` on the Nano: meta-tegra writes it into the device tree in QSPI, which needs a recovery-mode flash.
 
 ## Features {#features}
 
