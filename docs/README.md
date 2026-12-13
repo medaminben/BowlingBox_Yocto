@@ -18,11 +18,11 @@
 | [Manual: Development](manual/content/en/development.md) | SSH over USB, copying a new app build, live changes |
 | [Manual: Adding an app](manual/content/en/add-an-app.md) | The kiosk contract, `new-app.sh`, selecting the app, dependencies, limits |
 
-## What the image contains
+## Changes
 
 | Doc | Topic |
 |---|---|
-| [Changelog](../CHANGELOG.md) | What the image contains, by area |
+| [Changelog](../CHANGELOG.md) | What changed, by area |
 
 ## Contributing
 

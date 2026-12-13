@@ -55,8 +55,8 @@ reader had no card. Run `sudo rm /dev/sda`, unplug the reader, plug it in again,
 
 ## Running {#running}
 
-- The board resets when the game starts, on PC USB power: the same cause. Stop the kiosk before
-  copying files, and use a proper supply.
+- The board resets when the game starts, on PC USB power: the supply voltage drops, as in
+  [Power](#power) below. Stop the kiosk before copying files, and use a proper supply.
 - After Ctrl+Alt+F2 the screen returns to the game after about 30 s: the kiosk takes vt1 back.
   To work on a console, log in fast and run `systemctl stop kiosk`, or use SSH.
 - The power dialog does not react to the mouse: X hides the pointer (`-nocursor`). Use S, R or

@@ -11,7 +11,7 @@ the board is switched on, it shows a splash picture for a few seconds and then s
 fullscreen. There is no login and no desktop.
 
 The board part, `meta-jetson-kiosk`, names no app. Each app sits in its own layer and must meet
-the kiosk contract ([Adding an app](add-an-app.md)). The first app is the Bowlingbox game, in
+the kiosk contract ([Adding an app](add-an-app.md)). The first app is the BowlingBox game, in
 `meta-bowlingbox`; the build uses it unless you pick another, and this manual uses it as the
 example.
 
@@ -36,6 +36,8 @@ pages:
 - A micro-USB data cable, for the bootloader flash and for development.
 - A 5 V 4 A power supply with a barrel plug, and a jumper for J48. The board runs from micro-USB
   too, but slows down under load. See [Power](troubleshooting.md#power).
+- A second jumper, between FC REC and GND, to put the board in recovery mode for the one-time
+  bootloader flash ([Flashing](flashing.md#qspi)).
 - An HDMI screen with speakers, and a keyboard.
 
 ## Using the board {#use}

@@ -3,7 +3,7 @@ flowchart LR
         Y["Yocto build<br/>poky, meta-tegra,<br/>meta-jetson-kiosk, meta-bowlingbox"] --> I["SD card image"]
     end
     subgraph Nano["Jetson Nano"]
-        B["Boot: NVIDIA logo, splash 5 s"] --> G["Bowlingbox, fullscreen"]
+        B["Boot: NVIDIA logo, splash 5 s"] --> G["BowlingBox, fullscreen"]
     end
     I -- "write and verify the card" --> B
     PC -.->|"SSH over USB, development"| G

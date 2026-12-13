@@ -37,7 +37,8 @@ The build runs the app of the layer `KIOSK_APP_LAYER` names when `setup.sh` firs
 build directory: `meta-bowlingbox` unless you set it. See
 [Which app the kiosk runs](configuration.md#kiosk) and [Selecting the app](add-an-app.md#select).
 
-The first build also compiles Rust and LLVM: about 3 h 40 min on a 4-thread limit.
+The first build also compiles Rust and LLVM: about 3 h 40 min with 4 BitBake threads, the limit
+`build-nano.sh` adds for the Nano build ([below](#nano)).
 
 ## Jetson Nano image {#nano}
 

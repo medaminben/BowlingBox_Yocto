@@ -2,7 +2,7 @@
 
 BowlingBox Yocto is two Yocto layers plus the scripts that build them. `meta-jetson-kiosk` is the
 board: it turns poky (Kirkstone), meta-tegra and meta-lts-mixins into an image that boots a Jetson
-Nano straight into one fullscreen app. `meta-bowlingbox` is the app: it names the Bowlingbox game
+Nano straight into one fullscreen app. `meta-bowlingbox` is the app: it names the BowlingBox game
 and builds it. Another app is another layer like it, written by `scripts/new-app.sh`. The same
 layers build a `qemuarm64` image for tests without the board.
 

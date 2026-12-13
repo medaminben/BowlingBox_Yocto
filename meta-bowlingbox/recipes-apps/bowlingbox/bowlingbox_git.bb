@@ -1,4 +1,4 @@
-SUMMARY = "Bowlingbox 3D ten-pin bowling game"
+SUMMARY = "BowlingBox 3D ten-pin bowling game"
 HOMEPAGE = "https://github.com/medaminben/Bowlingbox_R"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=bfe45e64a05eec89cb67082e07652dee"

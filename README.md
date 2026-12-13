@@ -13,76 +13,129 @@
 </p>
 
 <p align="center">
+  <a href="#how-it-works">How it works</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#documentation">Docs</a>
+  <a href="#your-own-app">Your own app</a> ·
+  <a href="#documentation">Documentation</a>
 </p>
 
-A minimal Linux, built with Yocto Kirkstone, that boots a Jetson Nano Developer Kit straight into
-one fullscreen app. Power on, a splash with a progress bar for 5 seconds, then the app. There is
-no login or desktop, and no Ubuntu on the device. Ubuntu 22.04 runs only inside the Docker
-container on your PC, as the build machine.
+BowlingBox Yocto turns a Jetson Nano Developer Kit into a single-purpose device. You switch the
+board on, it shows a splash picture for about 5 seconds, and then one app runs fullscreen. There
+is no login and no desktop. The first app is the BowlingBox bowling game.
 
-The repo is a base for such kiosks. `meta-jetson-kiosk` holds the board: image, kiosk session,
-splash, sound, development access. Each app is one more layer with a `conf/app.conf`. The first
-app is the Bowlingbox game, in `meta-bowlingbox`; `scripts/new-app.sh` writes the layer for
-another Rust app made with buildkit-rust ([Adding an app](docs/manual/content/en/add-an-app.md)).
-
-The same layers build a `qemuarm64` image, to test the boot chain without the board.
+The system is a minimal Linux built with Yocto Kirkstone. You build it on your PC inside a Docker
+container, write it to a microSD card, and put the card in the board.
 
 ![How a PC in a Docker container builds the SD card image that the Jetson Nano boots](docs/images/diagrams/readme-overview.svg)
 <sub>[source](docs/diagrams/readme-overview.mmd)</sub>
 
+## How it works
+
+The project is split so that the board and the app can change independently:
+
+1. **The build container.** All builds run in `crops/poky:ubuntu-22.04`. Your PC needs only
+   Docker; Ubuntu runs in the container, never on the board.
+2. **The board layer, `meta-jetson-kiosk`.** Everything that is the same for every app: the
+   image (`kiosk-image`), the X session that starts the app, the boot splash, HDMI sound, and
+   SSH over the USB cable for development. It never names an app.
+3. **An app layer, such as `meta-bowlingbox`.** One file, `conf/app.conf`, tells the board layer
+   which program to start, with which arguments and splash picture. A recipe builds the app from
+   source.
+
+The same layers also build an image for `qemuarm64`, so you can test the boot chain on the PC
+without a board. [Architecture](docs/ARCHITECTURE.md) explains each part.
+
 ## Status
 
-Runs on a Jetson Nano B01, with BowlingBox:
+Working on a Jetson Nano B01 with BowlingBox:
 
-- The game draws with Vulkan on the Nano's GPU, with sound over HDMI.
-- Esc in the game asks to shut down or restart the board.
-- Development images take updates over the micro-USB cable by SSH, without a new card.
+- The game draws with Vulkan on the Nano's GPU and plays sound over HDMI.
+- Esc in the game opens a dialog to shut down or restart the board.
+- On development images, a new app build can be copied over the micro-USB cable by SSH,
+  without writing a new card.
 
-Open: a final image without development access, a read-only root filesystem, a boot time
-measurement, and a 5 V 4 A barrel-jack supply for the board. The commit log tells how each part
-came about.
+Not done yet: a production image without development access, a read-only root filesystem, a
+measured boot time, and a test with a 5 V 4 A barrel-jack supply.
 
 ## Quick start
 
-On your PC (Linux, or WSL2 on Windows), in this folder:
+You need a Linux PC (or WSL2) with Docker, 16 GB of RAM and about 50 GB of free disk, plus the
+board, a microSD card of 16 GB or more, a card reader and a micro-USB data cable. The full list is in
+[What you need](docs/manual/content/en/index.md#needs).
+
+**1. Open the build container**, in this folder on your PC:
 
 ```
 scripts/run-docker.sh
 ```
 
-Inside the container, the Jetson Nano image with BowlingBox:
+**2. Build the Jetson Nano image** with BowlingBox, inside the container:
 
 ```
-MACHINE=jetson-nano-devkit BUILD_DIR=build/nano source scripts/setup.sh
-bitbake kiosk-image               # the first build takes hours
+scripts/build-nano.sh             # the first build takes several hours
 ```
 
-`scripts/build-nano.sh` does the same and adds limits for a 16 GB PC.
+The script sets up `build/nano`, limits the build to 4 threads so it fits a 16 GB PC, and runs
+`bitbake kiosk-image`. [Building](docs/manual/content/en/building.md) shows the steps it runs.
 
-`KIOSK_APP_LAYER` picks the app when a build directory is first set up; it defaults to
-`meta-bowlingbox`. For another app, start from a `build/nano` that is not set up yet:
+**3. Write the card and boot.** Flash the board's bootloader once, turn the build output into an
+SD card image, and write it to the card: [Flashing](docs/manual/content/en/flashing.md).
 
-```
-KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh
-```
-
-On a `build/nano` set up for another app, `setup.sh` stops with an error
-([Limits and gotchas](docs/manual/content/en/add-an-app.md#limits)).
-
-Then flash the bootloader once, make the SD card image, and write it:
-[Flashing](docs/manual/content/en/flashing.md).
-
-The QEMU image instead:
+**No board yet?** Build and boot the QEMU image instead:
 
 ```
 source scripts/setup.sh
 bitbake kiosk-image
-runqemu qemuarm64 slirp publicvnc     # screen: VNC viewer on localhost:5900
+runqemu qemuarm64 slirp publicvnc     # watch the screen with a VNC viewer on localhost:5900
 ```
 
-## Development
+## Your own app
+
+Any Rust app made with [buildkit-rust](https://github.com/medaminben/buildkit-rust) can replace
+the game, if it meets the kiosk contract (Rust 1.92, eframe 0.35, X11 only, a `--kiosk` option).
+`scripts/new-app.sh` checks the contract and writes the app layer:
+
+```
+scripts/new-app.sh <name> <git URL>                  # on the PC: writes meta-<name>/
+KIOSK_APP_LAYER=meta-<name> scripts/build-nano.sh    # in the container, on a new build/nano
+```
+
+The app is fixed when a build directory is first set up. [Adding an app](docs/manual/content/en/add-an-app.md)
+covers the contract, dependencies, and how to switch an existing build to another app.
+
+## Documentation
+
+Read in this order to go from using the device to changing it:
+
+| Step | Doc | What you learn |
+|---|---|---|
+| 1 | [Manual: Welcome](docs/manual/content/en/index.md) | What you need, how the device behaves, its keys |
+| 2 | [Building](docs/manual/content/en/building.md) | The container, the QEMU and Nano builds, updating the app |
+| 3 | [Flashing](docs/manual/content/en/flashing.md) | Bootloader, SD card image, first boot |
+| 4 | [Development](docs/manual/content/en/development.md) | SSH over USB, copying a new app build, live changes |
+| 5 | [Configuration](docs/manual/content/en/configuration.md) | Every setting and the files it puts on the board |
+| 6 | [Architecture](docs/ARCHITECTURE.md) | Layers, boot chain, sound path, development network |
+| 7 | [Adding an app](docs/manual/content/en/add-an-app.md) | The kiosk contract, `new-app.sh`, dependencies, limits |
+| — | [Troubleshooting](docs/manual/content/en/troubleshooting.md) | Every problem met so far, with cause and fix |
+
+[docs/README.md](docs/README.md) lists the same documents by audience, and
+[CHANGELOG.md](CHANGELOG.md) lists what changed.
+
+## Repository layout
+
+```
+scripts/              build, flash and check scripts; setup.sh prepares a build directory
+conf-templates/       settings appended to build/<qemu|nano>/conf/local.conf
+meta-jetson-kiosk/    the board layer, shared by every app
+meta-bowlingbox/      the BowlingBox app layer
+docs/                 architecture, manual, diagrams
+layers/               poky, meta-tegra, meta-lts-mixins; cloned by setup.sh, not tracked
+build/                all build output, not tracked
+```
+
+[Architecture: Layout](docs/ARCHITECTURE.md#layout) describes every recipe and script.
+
+## Contributing
 
 After cloning, turn on the pre-commit check that keeps board IDs, private paths and dates out of
 commits:
@@ -91,59 +144,16 @@ commits:
 git config core.hooksPath scripts/hooks
 ```
 
-`scripts/check-no-ids.sh --all` runs the same check over every tracked file.
+[CONTRIBUTING.md](CONTRIBUTING.md) lists the checks CI runs and the commit rules; see also the
+[code of conduct](CODE_OF_CONDUCT.md). The early commits in the history rebuild the project's
+milestones for reading; only the latest tree has been built.
 
-## Layout
+## Security
 
-```
-scripts/                  run-docker.sh: opens a shell in the build container (crops/poky:ubuntu-22.04)
-                          setup.sh: clones poky, meta-lts-mixins (and meta-tegra for the Nano),
-                            creates build/qemu/ or build/nano/, adds the layers
-                          new-app.sh: writes meta-<name>/ for a buildkit-rust app
-                          build-nano.sh, build-game.sh, make-sdcard-image.sh, run-qemu.sh, ...
-                          update-crates.py: an app's crate list from its Cargo.lock
-                          check-no-ids.sh and hooks/: the pre-commit check
-conf-templates/           settings appended to build/<qemu|nano>/conf/local.conf
-meta-jetson-kiosk/        the board layer, shared by every app
-  recipes-core/images/            kiosk-image
-  recipes-graphics/kiosk-session/ systemd service: X + one app; the Nano's sound config
-  recipes-core/psplash/           the boot splash and its timed hold
-  recipes-connectivity/usb-gadget-net/  development: network over the USB cable
-  recipes-graphics/libxkbcommon/  makes the keyboard library's packages installable
-  classes/buildkit-rust-app.bbclass     builds a buildkit-rust app with Rust 1.92
-meta-bowlingbox/          the first app layer
-  conf/app.conf                   which app the kiosk runs, its arguments and splash
-  recipes-apps/bowlingbox/        the game, built from source
-  recipes-core/psplash/           the game's splash picture
-docs/                     architecture, manual
-```
-
-## What's in the image
-
-`packagegroup-core-boot` (kernel, systemd, shell), X server, `xinit`, the app and its kiosk
-service. On the Nano: NVIDIA's X and Vulkan drivers, psplash, and an ALSA configuration for HDMI.
-Development images add a USB network adapter, the dropbear SSH server and `alsa-utils`, and let
-root log in with no password; remove these before a final image
-([Configuration](docs/manual/content/en/configuration.md#dev)).
-
-## Documentation
-
-| Doc | Topic |
-|---|---|
-| [Architecture](docs/ARCHITECTURE.md) | Board and app layers, image contents, boot chain, sound path, development network |
-| [Manual](docs/manual/content/en/index.md) | Building, flashing, configuration, development, adding an app, troubleshooting |
-| [Adding an app](docs/manual/content/en/add-an-app.md) | The kiosk contract, `new-app.sh`, dependencies, limits |
-| [Changelog](CHANGELOG.md) | What the image contains |
-| [Docs index](docs/README.md) | Every document, by audience |
-
-The early commits rebuild the project's milestones for reading; only the latest tree has been built.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run and the commit rules, and
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report security problems privately, as
-[SECURITY.md](SECURITY.md) describes. The default image is a development image with root SSH
-and no password: don't put it on a network you don't trust.
+The default build is a development image: root logs in over SSH with no password. Do not connect
+it to a network you do not trust, and remove the development settings before a production image
+([Development settings](docs/manual/content/en/configuration.md#dev)). Report security problems
+privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
