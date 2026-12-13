@@ -5,6 +5,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/medaminben/BowlingBox_Yocto/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/medaminben/BowlingBox_Yocto/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <img alt="Yocto Kirkstone" src="https://img.shields.io/badge/Yocto-Kirkstone-0B6EB6">
+  <img alt="board: Jetson Nano" src="https://img.shields.io/badge/board-Jetson%20Nano-76B900">
+  <img alt="build host: Docker, Ubuntu 22.04" src="https://img.shields.io/badge/build%20host-Docker%20%7C%20Ubuntu%2022.04-2496ED">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/github/license/medaminben/BowlingBox_Yocto"></a>
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#documentation">Docs</a>
 </p>
